@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FacturePro - Votre Facture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================================
+           RESET & VARIABLES
+        ================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --teal:   #10b981;
+            --teal2:  #06b6d4;
+            --dark:   #1e293b;
+            --darker: #0f172a;
+            --gray:   #64748b;
+            --light:  #f1f5f9;
+            --white:  #ffffff;
+            --gold:   #f59e0b;
+            --purple: #8b5cf6;
+            --grad:   linear-gradient(135deg, #10b981, #06b6d4);
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #dde3ea;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        /* ================================
+           TOOLBAR (masquée à l'impression)
+        ================================ */
+        .toolbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 999; height: 68px;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(16,185,129,0.12);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            display: flex; align-items: center;
+            padding: 0 2rem;
+            animation: slideDown 0.5s ease both;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to   { transform: translateY(0); opacity: 1; }
+        }
+        .toolbar-inner {
+            max-width: 1100px; width: 100%; margin: 0 auto;
+            display: flex; align-items: center;
+            justify-content: space-between; gap: 16px;
+        }
+        .toolbar-left  { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .toolbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+        /* Logo */
+        .t-logo {
+            display: flex; align-items: center; gap: 9px;
+            text-decoration: none; font-weight: 900;
+            font-size: 1.1rem; color: var(--dark);
+        }
+        .t-logo .logo-icon {
+            width: 34px; height: 34px;
+            background: var(--grad); border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.85rem;
+            box-shadow: 0 3px 10px rgba(16,185,129,0.3);
+        }
+        .t-logo span b { color: var(--teal); }
+
+        /* Badge succès */
+        .t-success {
+            display: flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+            color: #065f46; padding: 7px 16px;
+            border-radius: 100px; font-weight: 700;
+            font-size: 0.82rem;
+            border: 1px solid #6ee7b7;
+            animation: popIn 0.5s 0.3s ease both;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+        .t-success i { color: var(--teal); }
+
+        /* Badge devise */
+        .t-devise {
+            display: flex; align-items: center; gap: 7px;
+            background: var(--darker); color: white;
+            padding: 7px 14px; border-radius: 100px;
+            font-size: 0.8rem; font-weight: 700;
+            animation: popIn 0.5s 0.4s ease both;
+        }
+        .t-devise i { color: var(--teal); }
+        .t-devise .sym { color: var(--teal); font-size: 1rem; font-weight: 900; }
+
+        /* Boutons toolbar */
+        .tbtn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 18px; border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem; font-weight: 700;
+            cursor: pointer; border: none;
+            text-decoration: none;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .tbtn-back {
+            background: var(--light); color: var(--gray);
+            border: 2px solid #e2e8f0;
+        }
+        .tbtn-back:hover {
+            background: #e2e8f0; color: var(--dark);
+            transform: translateX(-2px);
+        }
+        .tbtn-edit {
+            background: white; color: var(--dark);
+            border: 2px solid #e2e8f0;
+        }
+        .tbtn-edit:hover { background: var(--light); }
+        .tbtn-print {
+            background: var(--grad); color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(16,185,129,0.35);
+        }
+        .tbtn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(16,185,129,0.45);
+        }
+
+        /* ================================
+           ZONE PRINCIPALE
+        ================================ */
+        .main {
+            max-width: 900px; margin: 0 auto;
+            padding: 88px 2rem 50px;
+        }
+
+        /* ================================
+           BLOC FACTURE
+        ================================ */
+        #factureZone {
+            animation: fadeUp 0.6s 0.2s ease both;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================================
+           ASTUCE PDF
+        ================================ */
+        .astuce {
+            display: flex; align-items: flex-start; gap: 16px;
+            background: white; border-radius: 16px;
+            padding: 20px 24px; margin-top: 20px;
+            border-left: 5px solid var(--gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            animation: fadeUp 0.6s 0.4s ease both;
+        }
+        .astuce .ast-icon {
+            width: 44px; height: 44px; flex-shrink: 0;
+            background: linear-gradient(135deg,#fef3c7,#fde68a);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: #92400e;
+        }
+        .astuce h4 {
+            font-size: 0.95rem; font-weight: 800;
+            color: var(--darker); margin-bottom: 4px;
+        }
+        .astuce p { font-size: 0.82rem; color: var(--gray); line-height: 1.7; }
+        .astuce p strong { color: var(--dark); }
+
+        /* ================================
+           ERREUR
+        ================================ */
+        .error-box {
+            background: white; border-radius: 20px;
+            padding: 60px 40px; text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+        .error-box .err-icon {
+            width: 80px; height: 80px; margin: 0 auto 24px;
+            background: linear-gradient(135deg,#fef3c7,#fde68a);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: #92400e;
+        }
+        .error-box h2 {
+            font-size: 1.5rem; font-weight: 900;
+            color: var(--darker); margin-bottom: 12px;
+        }
+        .error-box p {
+            color: var(--gray); margin-bottom: 28px;
+            font-size: 0.95rem; line-height: 1.7;
+        }
+        .err-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 32px; background: var(--grad);
+            color: white; text-decoration: none;
+            border-radius: 13px; font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+            transition: var(--transition);
+        }
+        .err-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16,185,129,0.45);
+        }
+
+        /* ================================
+           DESIGN 1 : CLASSIQUE
+        ================================ */
+        .facture-classique {
+            font-family: 'Inter', sans-serif;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+        }
+        .fc-topbar {
+            height: 10px;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+        }
+        .fc-body { padding: 50px 60px; }
+
+        .fc-header-row {
+            display: flex; justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        .fc-ref {
+            font-size: 0.85rem; font-weight: 700;
+            color: #888; letter-spacing: 0.06em;
+        }
+
+        .fc-titre-wrap {
+            text-align: center; position: relative;
+            margin: 24px 0 32px;
+        }
+        .fc-titre-wrap::before,
+        .fc-titre-wrap::after {
+            content: ''; position: absolute;
+            top: 50%; width: 37%; height: 1px; background: #ddd;
+        }
+        .fc-titre-wrap::before { left: 0; }
+        .fc-titre-wrap::after  { right: 0; }
+        .fc-titre {
+            display: inline-block;
+            font-size: 1.15rem; font-weight: 900;
+            letter-spacing: 0.22em; color: #111;
+            background: white; padding: 0 18px;
+        }
+
+        .fc-devise-line {
+            text-align: center; margin-bottom: 22px;
+            font-size: 0.78rem; color: #aaa;
+            font-weight: 600; letter-spacing: 0.05em;
+        }
+        .fc-devise-line span {
+            background: #f0fdf4;
+            color: #059669; padding: 3px 12px;
+            border-radius: 100px; font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .fc-parties {
+            display: flex; justify-content: space-between;
+            margin-bottom: 30px; gap: 20px;
+        }
+        .fc-partie h4 {
+            font-size: 0.85rem; font-weight: 800;
+            color: #222; margin-bottom: 10px;
+        }
+        .fc-partie p {
+            font-size: 0.85rem; color: #555; line-height: 1.9;
+        }
+
+        .fc-meta {
+            width: 100%; border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .fc-meta th {
+            background: #f8f9fa; border: 1px solid #ddd;
+            padding: 10px 14px; font-size: 0.8rem;
+            font-weight: 700; color: #555; text-align: left;
+        }
+        .fc-meta td {
+            border: 1px solid #ddd;
+            padding: 12px 14px; font-size: 0.85rem; color: #444;
+        }
+
+        .fc-table {
+            width: 100%; border-collapse: collapse; margin-bottom: 30px;
+        }
+        .fc-table th {
+            background: #f0fdf4; border: 1px solid #d1fae5;
+            padding: 12px 16px; font-size: 0.8rem;
+            font-weight: 800; color: #065f46; text-align: center;
+        }
+        .fc-table th:nth-child(2) { text-align: left; }
+        .fc-table td {
+            border: 1px solid #e5e7eb; padding: 14px 16px;
+            font-size: 0.875rem; color: #444;
+            text-align: center; vertical-align: top;
+        }
+        .fc-table td:nth-child(2) { text-align: left; }
+        .fc-table tbody tr:nth-child(even) td { background: #fafafa; }
+        .fc-table tbody tr:hover td { background: #f0fdf4; }
+        .fc-art-nom {
+            font-weight: 800; color: #111;
+            text-transform: uppercase; display: block;
+            margin-bottom: 4px; font-size: 0.85rem;
+        }
+        .fc-art-desc {
+            font-size: 0.78rem; color: #999;
+        }
+
+        .fc-totaux {
+            display: flex; flex-direction: column;
+            align-items: flex-end; margin-bottom: 32px;
+        }
+        .fc-tot-row {
+            display: flex; justify-content: space-between;
+            width: 340px; padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 0.875rem; color: #555;
+        }
+        .fc-tot-row .amt { font-weight: 700; color: #333; }
+        .fc-tot-row.final {
+            border-top: 2px solid #222;
+            border-bottom: 2px solid #222;
+            font-weight: 900; color: #111;
+            font-size: 1rem; padding: 12px 0;
+        }
+        .fc-tot-row.final .amt { color: #111; font-size: 1.05rem; }
+
+        .fc-banque {
+            background: #f0fdf4;
+            border-left: 4px solid var(--teal);
+            padding: 16px 20px; margin-bottom: 24px;
+            border-radius: 0 10px 10px 0;
+        }
+        .fc-banque h4 {
+            font-size: 0.8rem; font-weight: 800;
+            color: #065f46; text-transform: uppercase;
+            letter-spacing: 0.06em; margin-bottom: 8px;
+        }
+        .fc-banque p { font-size: 0.82rem; color: #555; line-height: 1.8; }
+
+        .fc-notes {
+            background: #fffbeb; border: 1.5px solid #fde68a;
+            border-radius: 10px; padding: 14px 18px;
+            margin-bottom: 24px;
+        }
+        .fc-notes h4 {
+            font-size: 0.8rem; font-weight: 800;
+            color: #92400e; margin-bottom: 6px;
+        }
+        .fc-notes p { font-size: 0.82rem; color: #78350f; line-height: 1.7; }
+
+        .fc-footer {
+            border-top: 1px solid #ddd;
+            padding-top: 16px; text-align: center;
+            font-size: 0.75rem; color: #aaa; font-style: italic;
+        }
+
+        /* ================================
+           DESIGN 2 : MODERNE / PROFORMA
+        ================================ */
+        .facture-moderne {
+            font-family: 'Inter', sans-serif;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+            position: relative; overflow: hidden;
+        }
+        .fm-bg {
+            position: absolute; top: 0; left: 0;
+            width: 220px; bottom: 0;
+            z-index: 0; pointer-events: none;
+            background: linear-gradient(180deg,
+                rgba(16,185,129,0.07) 0%,
+                rgba(6,182,212,0.05) 35%,
+                rgba(245,158,11,0.05) 65%,
+                rgba(16,185,129,0.04) 100%
+            );
+        }
+        .fm-body { position: relative; z-index: 1; padding: 55px 60px; }
+
+        .fm-big-title {
+            font-size: 2.8rem; font-weight: 900;
+            color: #1e3a5f; line-height: 1;
+            letter-spacing: -0.02em; margin-bottom: 8px;
+        }
+        .fm-devise-badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: var(--grad); color: white;
+            padding: 5px 16px; border-radius: 100px;
+            font-size: 0.78rem; font-weight: 800;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+        }
+
+        .fm-emetteur {
+            font-size: 0.875rem; font-weight: 600;
+            color: #333; line-height: 1.8; margin-bottom: 32px;
+        }
+
+        .fm-info-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px; padding: 22px 0;
+            border-top: 2px solid #e5e7eb;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 30px;
+        }
+        .fm-info-lbl {
+            font-size: 0.7rem; font-weight: 900;
+            color: var(--teal); text-transform: uppercase;
+            letter-spacing: 0.1em; display: block;
+            margin-bottom: 6px;
+        }
+        .fm-info-val {
+            font-size: 0.875rem; color: #333;
+            font-weight: 500; line-height: 1.7;
+        }
+        .fm-meta-col {
+            border-left: 2px solid #e5e7eb;
+            padding-left: 22px;
+        }
+        .fm-meta-row {
+            display: flex; justify-content: space-between;
+            align-items: baseline; margin-bottom: 7px;
+        }
+        .fm-meta-lbl {
+            font-size: 0.7rem; font-weight: 900;
+            color: var(--teal); text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .fm-meta-val {
+            font-size: 0.82rem; font-weight: 700; color: #333;
+        }
+
+        .fm-table {
+            width: 100%; border-collapse: collapse; margin-bottom: 26px;
+        }
+        .fm-table th {
+            background: var(--grad); color: white;
+            padding: 13px 16px; font-size: 0.8rem;
+            font-weight: 900; text-transform: uppercase;
+            letter-spacing: 0.06em; text-align: left;
+        }
+        .fm-table td {
+            padding: 13px 16px; font-size: 0.875rem;
+            color: #444; border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+        .fm-table tbody tr:hover td { background: rgba(16,185,129,0.03); }
+
+        .fm-totaux {
+            display: flex; flex-direction: column;
+            align-items: flex-end; margin-bottom: 30px;
+        }
+        .fm-tot-row {
+            display: flex; justify-content: space-between;
+            width: 320px; padding: 9px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.875rem; color: #555;
+        }
+        .fm-tot-row .amt { font-weight: 700; }
+        .fm-tot-final {
+            background: #1e3a5f; color: white;
+            padding: 14px 20px; border-radius: 10px;
+            font-size: 1.05rem; font-weight: 900;
+            width: 340px; display: flex;
+            justify-content: space-between; margin-top: 10px;
+            box-shadow: 0 8px 24px rgba(30,58,95,0.25);
+        }
+
+        .fm-cond-title {
+            font-size: 0.8rem; font-weight: 900;
+            color: var(--teal); text-transform: uppercase;
+            letter-spacing: 0.08em; margin-bottom: 8px;
+        }
+        .fm-cond-text {
+            font-size: 0.875rem; color: #555;
+            line-height: 1.8; margin-bottom: 12px;
+        }
+        .fm-footer {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 14px; text-align: center;
+            font-size: 0.75rem; color: #aaa;
+            font-style: italic; margin-top: 22px;
+        }
+
+        /* ================================
+           DESIGN 3 : CORPORATE
+        ================================ */
+        .facture-corporate {
+            font-family: 'Inter', sans-serif;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+            overflow: hidden;
+        }
+
+        .fco-header {
+            background: #1e2d3d;
+            padding: 30px 55px;
+            display: flex; justify-content: space-between;
+            align-items: center;
+        }
+        .fco-logo { display: flex; align-items: center; gap: 16px; }
+        .fco-logo-icon {
+            width: 52px; height: 52px; border-radius: 13px;
+            background: linear-gradient(135deg,#f59e0b,#f97316);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: white; flex-shrink: 0;
+            box-shadow: 0 6px 20px rgba(245,158,11,0.4);
+        }
+        .fco-company-name {
+            font-size: 1.15rem; font-weight: 900;
+            color: white; letter-spacing: 0.04em;
+        }
+        .fco-company-sub {
+            font-size: 0.72rem; color: rgba(255,255,255,0.4);
+            text-transform: uppercase; letter-spacing: 0.1em;
+            margin-top: 3px;
+        }
+        .fco-devise-tag {
+            display: inline-block;
+            background: rgba(245,158,11,0.18);
+            border: 1px solid rgba(245,158,11,0.35);
+            color: var(--gold); padding: 3px 10px;
+            border-radius: 6px; font-size: 0.7rem;
+            font-weight: 800; margin-top: 5px;
+        }
+        .fco-header-right { text-align: right; }
+        .fco-ref-lbl {
+            font-size: 0.7rem; color: rgba(255,255,255,0.45);
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .fco-ref-num {
+            font-size: 1.05rem; font-weight: 800;
+            color: white; margin: 5px 0;
+        }
+        .fco-date-txt {
+            font-size: 0.78rem; color: rgba(255,255,255,0.6);
+        }
+
+        .fco-gold { height: 5px; background: linear-gradient(90deg,#f59e0b,#f97316,#ef4444); }
+
+        .fco-body { padding: 44px 55px; }
+
+        .fco-title-row {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 34px;
+            padding-bottom: 26px;
+            border-bottom: 1.5px solid #e5e7eb;
+        }
+        .fco-main-title {
+            font-size: 2.1rem; font-weight: 900;
+            color: #1e2d3d; letter-spacing: 0.04em;
+        }
+        .fco-sub {
+            font-size: 0.85rem; color: #94a3b8; margin-top: 5px;
+        }
+        .fco-due-lbl {
+            font-size: 0.72rem; text-transform: uppercase;
+            letter-spacing: 0.1em; color: #94a3b8;
+            font-weight: 800; text-align: right;
+        }
+        .fco-due-amount {
+            font-size: 1.6rem; font-weight: 900;
+            color: #1e2d3d; text-align: right; margin-top: 5px;
+        }
+
+        .fco-parties {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 30px; margin-bottom: 34px;
+        }
+        .fco-partie-title {
+            font-size: 0.72rem; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 0.1em;
+            color: var(--gold); margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--gold);
+        }
+        .fco-partie p {
+            font-size: 0.875rem; color: #555; line-height: 1.9;
+        }
+
+        .fco-table {
+            width: 100%; border-collapse: collapse;
+            margin-bottom: 30px; border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .fco-table th {
+            background: #1e2d3d; color: white;
+            padding: 14px 18px; font-size: 0.8rem;
+            font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.05em; text-align: left;
+        }
+        .fco-table td {
+            padding: 16px 18px; font-size: 0.875rem;
+            color: #444; border-bottom: 1px solid #f1f5f9;
+            vertical-align: top;
+        }
+        .fco-table tbody tr:nth-child(odd) td { background: #f8fafc; }
+        .fco-table tbody tr:hover td { background: #f0fdf4; }
+        .fco-art-nom {
+            font-weight: 800; color: #1e2d3d;
+            display: block; margin-bottom: 4px;
+        }
+        .fco-art-desc { font-size: 0.78rem; color: #94a3b8; }
+
+        .fco-bottom {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; gap: 44px;
+        }
+        .fco-left { flex: 1; }
+        .fco-sec-title {
+            font-size: 0.78rem; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            color: #94a3b8; margin-bottom: 8px; margin-top: 20px;
+        }
+        .fco-sec-title:first-child { margin-top: 0; }
+        .fco-sec-text {
+            font-size: 0.875rem; color: #555; line-height: 1.9;
+        }
+
+        .fco-totaux { width: 330px; flex-shrink: 0; }
+        .fco-tot-row {
+            display: flex; justify-content: space-between;
+            padding: 10px 0; font-size: 0.875rem; color: #555;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .fco-tot-row .amt { font-weight: 700; }
+        .fco-tot-final {
+            background: linear-gradient(90deg,#f59e0b,#f97316);
+            color: white; padding: 14px 20px;
+            border-radius: 10px; font-size: 1rem;
+            font-weight: 900; display: flex;
+            justify-content: space-between; margin-top: 12px;
+            box-shadow: 0 8px 24px rgba(245,158,11,0.3);
+        }
+
+        .fco-footer {
+            background: #1e2d3d; padding: 16px 55px;
+            display: flex; justify-content: space-between;
+            align-items: center; margin-top: 44px;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .fco-footer-item {
+            display: flex; align-items: center; gap: 8px;
+            color: rgba(255,255,255,0.5); font-size: 0.78rem;
+        }
+        .fco-footer-item i { color: var(--gold); }
+        .fco-mentions {
+            background: #16212e; padding: 9px 55px;
+            color: rgba(255,255,255,0.3); font-size: 0.7rem;
+            font-style: italic; text-align: center;
+        }
+
+        /* ================================
+           IMPRESSION
+        ================================ */
+        @media print {
+            .toolbar,
+            .astuce { display: none !important; }
+            body { background: white; margin: 0; padding: 0; }
+            .main { padding: 0; max-width: 100%; }
+            #factureZone {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .facture-classique,
+            .facture-moderne,
+            .facture-corporate {
+                box-shadow: none !important;
+            }
+            .fc-body,
+            .fm-body,
+            .fco-body { padding: 30px 40px; }
+        }
+
+        /* ================================
+           RESPONSIVE
+        ================================ */
+        @media (max-width: 768px) {
+            .toolbar { height: auto; padding: 10px 1rem; }
+            .toolbar-inner { flex-wrap: wrap; gap: 8px; }
+            .toolbar-left { gap: 8px; }
+            .t-devise { display: none; }
+            .tbtn { padding: 8px 14px; font-size: 0.8rem; }
+            .main { padding: 110px 1rem 40px; }
+            .fc-body, .fm-body, .fco-body { padding: 24px 20px; }
+            .fc-parties { flex-direction: column; gap: 16px; }
+            .fm-info-grid { grid-template-columns: 1fr; gap: 16px; }
+            .fm-meta-col { border-left: none; border-top: 1px solid #e5e7eb; padding-left: 0; padding-top: 12px; }
+            .fco-header { padding: 20px; flex-direction: column; gap: 16px; text-align: center; }
+            .fco-header-right { text-align: center; }
+            .fco-body { padding: 20px; }
+            .fco-title-row { flex-direction: column; gap: 16px; }
+            .fco-due-lbl, .fco-due-amount { text-align: left; }
+            .fco-parties { grid-template-columns: 1fr; }
+            .fco-bottom { flex-direction: column; }
+            .fco-totaux { width: 100%; }
+            .fco-footer { padding: 14px 20px; flex-direction: column; gap: 8px; }
+            .fco-mentions { padding: 8px 20px; }
+            .fc-tot-row { width: 100%; }
+            .fm-tot-row { width: 100%; }
+            .fm-tot-final { width: 100%; }
+            .fco-table th, .fco-table td { padding: 10px 12px; font-size: 0.78rem; }
+            .fc-table th, .fc-table td { padding: 10px 12px; font-size: 0.78rem; }
+            .fm-table th, .fm-table td { padding: 10px 12px; font-size: 0.78rem; }
+            .fco-footer { display: none; }
+        }
+        @media (max-width: 480px) {
+            .toolbar-right { flex-wrap: wrap; justify-content: center; }
+            .tbtn-edit { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================== -->
+    <!-- TOOLBAR                 -->
+    <!-- ======================== -->
+    <div class="toolbar">
+        <div class="toolbar-inner">
+            <div class="toolbar-left">
+                <a href="index.html" class="t-logo">
+                    <div class="logo-icon"><i class="fas fa-file-invoice"></i></div>
+                    <span>Facture<b>Pro</b></span>
+                </a>
+                <div class="t-success">
+                    <i class="fas fa-check-circle"></i>
+                    Facture prête !
+                </div>
+                <div class="t-devise" id="tDevise">
+                    <i class="fas fa-coins"></i>
+                    <span class="sym" id="tDeviseSym">€</span>
+                    <span id="tDeviseNom">EUR - Euro</span>
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <a href="design.html" class="tbtn tbtn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour
+                </a>
+                <a href="formulaire.html" class="tbtn tbtn-edit">
+                    <i class="fas fa-edit"></i>
+                    Modifier
+                </a>
+                <button class="tbtn tbtn-print" onclick="window.print()">
+                    <i class="fas fa-print"></i>
+                    Imprimer / PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== -->
+    <!-- ZONE FACTURE            -->
+    <!-- ======================== -->
+    <div class="main">
+        <div id="factureZone"></div>
+
+        <div class="astuce">
+            <div class="ast-icon"><i class="fas fa-lightbulb"></i></div>
+            <div>
+                <h4>Comment sauvegarder en PDF ?</h4>
+                <p>
+                    Cliquez sur <strong>Imprimer / PDF</strong>, puis dans la boîte de dialogue d'impression,
+                    sélectionnez <strong>"Enregistrer en PDF"</strong> comme imprimante.
+                    Désactivez les en-têtes/pieds de page pour un rendu optimal.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ============================================
+    // RÉCUPÉRATION DES DONNÉES
+    // ============================================
+    var raw    = sessionStorage.getItem('factureData');
+    var design = sessionStorage.getItem('designChoisi');
+    var zone   = document.getElementById('factureZone');
+
+    // Vérification données
+    if (!raw || !design) {
+        zone.innerHTML =
+            '<div class="error-box">' +
+            '<div class="err-icon"><i class="fas fa-exclamation-triangle"></i></div>' +
+            '<h2>Aucune donnée trouvée</h2>' +
+            '<p>Veuillez remplir le formulaire et choisir un design<br>pour générer votre facture.</p>' +
+            '<a href="formulaire.html" class="err-btn">' +
+            '<i class="fas fa-arrow-left"></i> Retourner au formulaire' +
+            '</a>' +
+            '</div>';
+    } else {
+
+        var d = JSON.parse(raw);
+
+        // ==========================================
+        // DEVISE
+        // ==========================================
+        var devise    = (d.devise && d.devise.symbole) ? d.devise.symbole : '€';
+        var deviseNom = (d.devise && d.devise.nom)     ? d.devise.nom     : 'EUR - Euro';
+
+        // Mise à jour toolbar
+        document.getElementById('tDeviseSym').textContent = devise;
+        document.getElementById('tDeviseNom').textContent = deviseNom;
+
+        // ==========================================
+        // GÉNÉRATION SELON LE DESIGN
+        // ==========================================
+        if      (design === 'classique')  zone.innerHTML = genClassique(d);
+        else if (design === 'moderne')    zone.innerHTML = genModerne(d);
+        else if (design === 'corporate')  zone.innerHTML = genCorporate(d);
+        else                              zone.innerHTML = genClassique(d);
+    }
+
+    // ============================================
+    // HELPERS
+    // ============================================
+    function fmt(n) {
+        var v = parseFloat(n) || 0;
+        return new Intl.NumberFormat('fr-FR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(v) + ' ' + devise;
+    }
+
+    function fmtDate(s) {
+        if (!s) return '';
+        try {
+            return new Date(s + 'T00:00:00').toLocaleDateString('fr-FR', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        } catch(e) { return s; }
+    }
+
+    function esc(s) {
+        if (!s) return '';
+        return String(s)
+            .replace(/&/g,'&amp;')
+            .replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;');
+    }
+
+    function nl2br(s) {
+        return esc(s).replace(/\n/g,'<br>');
+    }
+
+    // ============================================
+    // DESIGN 1 : CLASSIQUE
+    // ============================================
+    function genClassique(d) {
+        var em = d.emetteur || {};
+        var cl = d.client   || {};
+        var fa = d.facture  || {};
+        var to = d.totaux   || {};
+        var ba = d.banque   || {};
+
+        // Articles
+        var lignes = '';
+        if (d.articles && d.articles.length > 0) {
+            d.articles.forEach(function(a, i) {
+                lignes +=
+                    '<tr>' +
+                    '<td style="font-weight:700;color:#888">' + (i+1) + '</td>' +
+                    '<td>' +
+                        '<span class="fc-art-nom">' + esc(a.nom) + '</span>' +
+                        (a.description ? '<span class="fc-art-desc">' + esc(a.description) + '</span>' : '') +
+                    '</td>' +
+                    '<td>' + esc(String(a.quantite || 0)) + ' unité(s)</td>' +
+                    '<td>' + fmt(a.prixUnitaire) + '</td>' +
+                    '<td>' + (a.tauxTVA || 0) + ' %</td>' +
+                    '<td style="font-weight:700">' + fmt(a.totalHT) + '</td>' +
+                    '</tr>';
+            });
+        } else {
+            lignes = '<tr><td colspan="6" style="text-align:center;color:#bbb;padding:24px;font-style:italic">Aucun article renseigné</td></tr>';
+        }
+
+        // Meta dates
+        var mTh = '', mTd = '';
+        if (fa.date)          { mTh += '<th>Date de facture</th>';         mTd += '<td>' + fmtDate(fa.date) + '</td>'; }
+        if (fa.dateLivraison) { mTh += '<th>Date de livraison</th>';       mTd += '<td>' + fmtDate(fa.dateLivraison) + '</td>'; }
+        if (fa.conditions)    { mTh += '<th>Conditions de règlement</th>'; mTd += '<td>' + esc(fa.conditions) + '</td>'; }
+        if (fa.echeance)      { mTh += '<th>Échéance de paiement</th>';    mTd += '<td>' + fmtDate(fa.echeance) + '</td>'; }
+
+        return (
+        '<div class="facture-classique">' +
+            '<div class="fc-topbar"></div>' +
+            '<div class="fc-body">' +
+
+                '<div class="fc-header-row">' +
+                    '<div class="fc-ref">FACTURE N° ' + esc(fa.numero || '') + '</div>' +
+                '</div>' +
+
+                '<div class="fc-titre-wrap"><span class="fc-titre">FACTURE</span></div>' +
+
+                '<div class="fc-devise-line">Devise : <span>' + esc(devise) + ' — ' + esc(deviseNom) + '</span></div>' +
+
+                '<div class="fc-parties">' +
+                    '<div class="fc-partie">' +
+                        '<h4>Facturé par</h4>' +
+                        '<p>' +
+                        (em.nom     ? '<strong>' + esc(em.nom)     + '</strong><br>' : '') +
+                        (em.adresse ? esc(em.adresse) + '<br>'                       : '') +
+                        (em.ville   ? esc(em.ville)   + '<br>'                       : '') +
+                        (em.tel     ? esc(em.tel)     + '<br>'                       : '') +
+                        (em.email   ? esc(em.email)   + '<br>'                       : '') +
+                        (em.siret   ? 'SIRET : '  + esc(em.siret)  + '<br>'          : '') +
+                        (em.tva     ? 'N° TVA : ' + esc(em.tva)                      : '') +
+                        '</p>' +
+                    '</div>' +
+                    '<div class="fc-partie" style="text-align:right">' +
+                        '<h4>Facturé à</h4>' +
+                        '<p>' +
+                        (cl.nom     ? '<strong>' + esc(cl.nom)     + '</strong><br>' : '') +
+                        (cl.adresse ? esc(cl.adresse) + '<br>'                       : '') +
+                        (cl.ville   ? esc(cl.ville)   + '<br>'                       : '') +
+                        (cl.tel     ? esc(cl.tel)     + '<br>'                       : '') +
+                        (cl.email   ? esc(cl.email)                                  : '') +
+                        '</p>' +
+                    '</div>' +
+                '</div>' +
+
+                (mTh ? '<table class="fc-meta"><thead><tr>' + mTh + '</tr></thead><tbody><tr>' + mTd + '</tr></tbody></table>' : '') +
+
+                '<table class="fc-table">' +
+                    '<thead><tr>' +
+                        '<th style="width:44px">#</th>' +
+                        '<th style="text-align:left">Description</th>' +
+                        '<th>Quantité</th>' +
+                        '<th>Prix HT</th>' +
+                        '<th>TVA</th>' +
+                        '<th>Sous-total HT</th>' +
+                    '</tr></thead>' +
+                    '<tbody>' + lignes + '</tbody>' +
+                '</table>' +
+
+                '<div class="fc-totaux">' +
+                    '<div class="fc-tot-row"><span>Sous-total HT</span><span class="amt">' + fmt(to.sousTotalHT) + '</span></div>' +
+                    '<div class="fc-tot-row"><span>Total TVA</span><span class="amt">' + fmt(to.totalTVA) + '</span></div>' +
+                    (to.acompte > 0 ? '<div class="fc-tot-row"><span>Acompte versé</span><span class="amt">(-) ' + fmt(to.acompte) + '</span></div>' : '') +
+                    '<div class="fc-tot-row final"><span>MONTANT TOTAL TTC</span><span class="amt">' + fmt(to.totalTTC) + '</span></div>' +
+                '</div>' +
+
+                ((ba.nom || ba.iban || ba.bic) ?
+                    '<div class="fc-banque">' +
+                        '<h4>Informations bancaires</h4>' +
+                        '<p>' +
+                        (ba.nom  ? 'Banque : '    + esc(ba.nom)  + '<br>' : '') +
+                        (ba.iban ? 'IBAN : '      + esc(ba.iban) + '<br>' : '') +
+                        (ba.bic  ? 'BIC/SWIFT : ' + esc(ba.bic)           : '') +
+                        '</p>' +
+                    '</div>' : '') +
+
+                (d.notes ? '<div class="fc-notes"><h4>Notes</h4><p>' + nl2br(d.notes) + '</p></div>' : '') +
+
+                '<div class="fc-footer">' +
+                    esc(d.mentionsLegales || 'En cas de retard de paiement, une pénalité au taux annuel de 5% sera appliquée.') +
+                '</div>' +
+
+            '</div>' +
+        '</div>'
+        );
+    }
+
+    // ============================================
+    // DESIGN 2 : MODERNE / PROFORMA
+    // ============================================
+    function genModerne(d) {
+        var em = d.emetteur || {};
+        var cl = d.client   || {};
+        var fa = d.facture  || {};
+        var to = d.totaux   || {};
+        var ba = d.banque   || {};
+
+        var lignes = '';
+        if (d.articles && d.articles.length > 0) {
+            d.articles.forEach(function(a) {
+                lignes +=
+                    '<tr>' +
+                    '<td><strong>' + (a.quantite || 0) + '</strong></td>' +
+                    '<td>' +
+                        esc(a.nom || '') +
+                        (a.description ? '<br><small style="color:#94a3b8;font-size:0.78rem">' + esc(a.description) + '</small>' : '') +
+                    '</td>' +
+                    '<td>' + fmt(a.prixUnitaire) + '</td>' +
+                    '<td>' + (a.tauxTVA || 0) + ' %</td>' +
+                    '<td><strong>' + fmt(a.totalHT) + '</strong></td>' +
+                    '</tr>';
+            });
+        } else {
+            lignes = '<tr><td colspan="5" style="text-align:center;color:#bbb;padding:24px;font-style:italic">Aucun article renseigné</td></tr>';
+        }
+
+        return (
+        '<div class="facture-moderne">' +
+            '<div class="fm-bg"></div>' +
+            '<div class="fm-body">' +
+
+                '<div class="fm-big-title">FACTURE<br>PROFORMA</div>' +
+                '<div class="fm-devise-badge"><i class="fas fa-coins"></i>' + esc(devise) + ' — ' + esc(deviseNom) + '</div>' +
+
+                '<div class="fm-emetteur">' +
+                    (em.nom     ? '<strong>' + esc(em.nom)     + '</strong><br>' : '') +
+                    (em.adresse ? esc(em.adresse) + '<br>'                       : '') +
+                    (em.ville   ? esc(em.ville)                                  : '') +
+                    (em.siret   ? '<br>SIRET : ' + esc(em.siret)                 : '') +
+                '</div>' +
+
+                '<div class="fm-info-grid">' +
+                    '<div>' +
+                        '<span class="fm-info-lbl">Facturé à</span>' +
+                        '<div class="fm-info-val">' +
+                        (cl.nom     ? '<strong>' + esc(cl.nom)     + '</strong><br>' : '') +
+                        (cl.adresse ? esc(cl.adresse) + '<br>'                       : '') +
+                        (cl.ville   ? esc(cl.ville)                                  : '') +
+                        (cl.tel     ? '<br>' + esc(cl.tel)                           : '') +
+                        (cl.email   ? '<br>' + esc(cl.email)                         : '') +
+                        '</div>' +
+                    '</div>' +
+                    '<div>' +
+                        '<span class="fm-info-lbl">Envoyé à</span>' +
+                        '<div class="fm-info-val">' +
+                        (em.nom     ? esc(em.nom)     + '<br>' : '') +
+                        (em.adresse ? esc(em.adresse) + '<br>' : '') +
+                        (em.ville   ? esc(em.ville)             : '') +
+                        (em.email   ? '<br>' + esc(em.email)    : '') +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="fm-meta-col">' +
+                        (fa.numero        ? '<div class="fm-meta-row"><span class="fm-meta-lbl">Facture N°</span><span class="fm-meta-val">' + esc(fa.numero)              + '</span></div>' : '') +
+                        (fa.date          ? '<div class="fm-meta-row"><span class="fm-meta-lbl">Date</span><span class="fm-meta-val">'       + fmtDate(fa.date)            + '</span></div>' : '') +
+                        (fa.echeance      ? '<div class="fm-meta-row"><span class="fm-meta-lbl">Échéance</span><span class="fm-meta-val">'   + fmtDate(fa.echeance)        + '</span></div>' : '') +
+                        (fa.dateLivraison ? '<div class="fm-meta-row"><span class="fm-meta-lbl">Livraison</span><span class="fm-meta-val">'  + fmtDate(fa.dateLivraison)   + '</span></div>' : '') +
+                    '</div>' +
+                '</div>' +
+
+                '<table class="fm-table">' +
+                    '<thead><tr>' +
+                        '<th style="width:60px">QTÉ</th>' +
+                        '<th>DÉSIGNATION</th>' +
+                        '<th>PRIX UNIT. HT</th>' +
+                        '<th>TVA</th>' +
+                        '<th>MONTANT HT</th>' +
+                    '</tr></thead>' +
+                    '<tbody>' + lignes + '</tbody>' +
+                '</table>' +
+
+                '<div class="fm-totaux">' +
+                    '<div class="fm-tot-row"><span>Total HT</span><span class="amt">' + fmt(to.sousTotalHT) + '</span></div>' +
+                    '<div class="fm-tot-row"><span>Total TVA</span><span class="amt">' + fmt(to.totalTVA) + '</span></div>' +
+                    (to.acompte > 0 ? '<div class="fm-tot-row"><span>Acompte versé</span><span class="amt">(-) ' + fmt(to.acompte) + '</span></div>' : '') +
+                    '<div class="fm-tot-final"><span>TOTAL TTC</span><span>' + fmt(to.totalTTC) + '</span></div>' +
+                '</div>' +
+
+                ((fa.conditions || ba.nom || ba.iban || ba.bic) ?
+                    '<div>' +
+                        (fa.conditions ?
+                            '<div class="fm-cond-title">Conditions et modalités de paiement</div>' +
+                            '<div class="fm-cond-text">' + esc(fa.conditions) + '</div>'
+                        : '') +
+                        ((ba.nom || ba.iban || ba.bic) ?
+                            '<div class="fm-cond-text">' +
+                            (ba.nom  ? esc(ba.nom)  + '<br>'                  : '') +
+                            (ba.iban ? 'IBAN : '      + esc(ba.iban) + '<br>' : '') +
+                            (ba.bic  ? 'BIC/SWIFT : ' + esc(ba.bic)           : '') +
+                            '</div>'
+                        : '') +
+                    '</div>'
+                : '') +
+
+                (d.notes          ? '<div class="fm-cond-text" style="margin-top:16px">' + nl2br(d.notes) + '</div>'          : '') +
+                (d.mentionsLegales ? '<div class="fm-footer">' + esc(d.mentionsLegales) + '</div>'                           : '') +
+
+            '</div>' +
+        '</div>'
+        );
+    }
+
+    // ============================================
+    // DESIGN 3 : CORPORATE
+    // ============================================
+    function genCorporate(d) {
+        var em = d.emetteur || {};
+        var cl = d.client   || {};
+        var fa = d.facture  || {};
+        var to = d.totaux   || {};
+        var ba = d.banque   || {};
+
+        var lignes = '';
+        if (d.articles && d.articles.length > 0) {
+            d.articles.forEach(function(a, i) {
+                lignes +=
+                    '<tr>' +
+                    '<td style="font-weight:700;color:#64748b">' + String(i+1).padStart(2,'0') + '.</td>' +
+                    '<td>' +
+                        '<span class="fco-art-nom">' + esc(a.nom || '') + '</span>' +
+                        (a.description ? '<span class="fco-art-desc">' + esc(a.description) + '</span>' : '') +
+                    '</td>' +
+                    '<td>' + fmt(a.prixUnitaire) + '</td>' +
+                    '<td style="text-align:center">' + (a.quantite || 0) + '</td>' +
+                    '<td style="text-align:center">' + (a.tauxTVA || 0) + ' %</td>' +
+                    '<td style="text-align:right;font-weight:800">' + fmt(a.totalHT) + '</td>' +
+                    '</tr>';
+            });
+        } else {
+            lignes = '<tr><td colspan="6" style="text-align:center;color:#bbb;padding:24px;font-style:italic">Aucun article renseigné</td></tr>';
+        }
+
+        return (
+        '<div class="facture-corporate">' +
+
+            '<div class="fco-header">' +
+                '<div class="fco-logo">' +
+                    '<div class="fco-logo-icon"><i class="fas fa-building"></i></div>' +
+                    '<div>' +
+                        '<div class="fco-company-name">' + esc(em.nom || 'Mon Entreprise') + '</div>' +
+                        (em.siret ? '<div class="fco-company-sub">SIRET : ' + esc(em.siret) + '</div>' : '') +
+                        '<div class="fco-devise-tag">' + esc(devise) + ' — ' + esc(deviseNom) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="fco-header-right">' +
+                    '<div class="fco-ref-lbl">Numéro de facture</div>' +
+                    '<div class="fco-ref-num">' + esc(fa.numero || '') + '</div>' +
+                    (fa.date     ? '<div class="fco-date-txt">Date : '     + fmtDate(fa.date)     + '</div>' : '') +
+                    (fa.echeance ? '<div class="fco-date-txt">Échéance : ' + fmtDate(fa.echeance) + '</div>' : '') +
+                '</div>' +
+            '</div>' +
+
+            '<div class="fco-gold"></div>' +
+
+            '<div class="fco-body">' +
+
+                '<div class="fco-title-row">' +
+                    '<div>' +
+                        '<div class="fco-main-title">FACTURE</div>' +
+                        (fa.date ? '<div class="fco-sub">' + esc(em.nom || '') + (fa.date ? ', ' + fmtDate(fa.date) : '') + '</div>' : '') +
+                    '</div>' +
+                    '<div>' +
+                        '<div class="fco-due-lbl">Montant total dû</div>' +
+                        '<div class="fco-due-amount">' + fmt(to.totalTTC) + '</div>' +
+                    '</div>' +
+                '</div>' +
+
+                '<div class="fco-parties">' +
+                    '<div>' +
+                        '<div class="fco-partie-title">Facturé par</div>' +
+                        '<p>' +
+                        (em.nom     ? '<strong>' + esc(em.nom)     + '</strong><br>' : '') +
+                        (em.adresse ? esc(em.adresse) + '<br>'                       : '') +
+                        (em.ville   ? esc(em.ville)   + '<br>'                       : '') +
+                        (em.tel     ? esc(em.tel)     + '<br>'                       : '') +
+                        (em.email   ? esc(em.email)   + '<br>'                       : '') +
+                        (em.tva     ? 'N° TVA : ' + esc(em.tva)                      : '') +
+                        '</p>' +
+                    '</div>' +
+                    '<div>' +
+                        '<div class="fco-partie-title">Facturé à</div>' +
+                        '<p>' +
+                        (cl.nom     ? '<strong>' + esc(cl.nom)     + '</strong><br>' : '') +
+                        (cl.adresse ? esc(cl.adresse) + '<br>'                       : '') +
+                        (cl.ville   ? esc(cl.ville)   + '<br>'                       : '') +
+                        (cl.tel     ? esc(cl.tel)     + '<br>'                       : '') +
+                        (cl.email   ? esc(cl.email)                                  : '') +
+                        '</p>' +
+                    '</div>' +
+                '</div>' +
+
+                '<table class="fco-table">' +
+                    '<thead><tr>' +
+                        '<th style="width:50px">#</th>' +
+                        '<th>Désignation</th>' +
+                        '<th>Prix HT</th>' +
+                        '<th style="text-align:center">Qté</th>' +
+                        '<th style="text-align:center">TVA</th>' +
+                        '<th style="text-align:right">Total HT</th>' +
+                    '</tr></thead>' +
+                    '<tbody>' + lignes + '</tbody>' +
+                '</table>' +
+
+                '<div class="fco-bottom">' +
+                    '<div class="fco-left">' +
+                        ((ba.nom || ba.iban || ba.bic) ?
+                            '<div class="fco-sec-title">Méthode de paiement</div>' +
+                            '<div class="fco-sec-text">' +
+                            (ba.nom  ? 'Banque : '    + esc(ba.nom)  + '<br>' : '') +
+                            (ba.iban ? 'IBAN : '      + esc(ba.iban) + '<br>' : '') +
+                            (ba.bic  ? 'BIC : '       + esc(ba.bic)           : '') +
+                            '</div>'
+                        : '') +
+                        (fa.conditions ?
+                            '<div class="fco-sec-title">Conditions de paiement</div>' +
+                            '<div class="fco-sec-text">' + esc(fa.conditions) + '</div>'
+                        : '') +
+                        (d.notes ?
+                            '<div class="fco-sec-title">Notes</div>' +
+                            '<div class="fco-sec-text">' + nl2br(d.notes) + '</div>'
+                        : '') +
+                    '</div>' +
+                    '<div class="fco-totaux">' +
+                        '<div class="fco-tot-row"><span>Sous-total HT</span><span class="amt">' + fmt(to.sousTotalHT) + '</span></div>' +
+                        '<div class="fco-tot-row"><span>Total TVA</span><span class="amt">'     + fmt(to.totalTVA)    + '</span></div>' +
+                        (to.acompte > 0 ? '<div class="fco-tot-row"><span>Acompte versé</span><span class="amt">(-) ' + fmt(to.acompte) + '</span></div>' : '') +
+                        '<div class="fco-tot-final"><span>TOTAL TTC</span><span>' + fmt(to.totalTTC) + '</span></div>' +
+                    '</div>' +
+                '</div>' +
+
+            '</div>' +
+
+            '<div class="fco-footer">' +
+                '<div class="fco-footer-item"><i class="fas fa-envelope"></i><span>' + esc(em.email || '') + '</span></div>' +
+                '<div class="fco-footer-item"><i class="fas fa-phone"></i><span>'   + esc(em.tel   || '') + '</span></div>' +
+                '<div class="fco-footer-item"><i class="fas fa-map-marker-alt"></i><span>' + esc(em.ville || '') + '</span></div>' +
+            '</div>' +
+            (d.mentionsLegales ? '<div class="fco-mentions">' + esc(d.mentionsLegales) + '</div>' : '') +
+
+        '</div>'
+        );
+    }
+
+    </script>
+
+</body>
+</html>

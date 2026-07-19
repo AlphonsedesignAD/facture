@@ -1,0 +1,782 @@
+/* ===================================
+   FACTURE CONTAINER COMMUN
+=================================== */
+#factureContainer {
+    background: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* ===================================
+   DESIGN 1 : CLASSIQUE (Vert/Épuré)
+=================================== */
+.facture-classique {
+    font-family: 'Inter', sans-serif;
+    color: #333;
+    background: white;
+    min-height: 297mm;
+    padding: 0;
+}
+
+.fc-top-bar {
+    height: 10px;
+    background: linear-gradient(90deg, #10b981, #06b6d4);
+}
+
+.fc-body {
+    padding: 40px 50px;
+}
+
+.fc-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 30px;
+}
+
+.fc-invoice-ref {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #666;
+    letter-spacing: 0.05em;
+}
+
+.fc-title-section {
+    text-align: center;
+    margin: 20px 0 30px;
+    position: relative;
+}
+
+.fc-title-section::before,
+.fc-title-section::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 35%;
+    height: 1px;
+    background: #ddd;
+}
+
+.fc-title-section::before { left: 0; }
+.fc-title-section::after { right: 0; }
+
+.fc-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: #222;
+    display: inline-block;
+    background: white;
+    padding: 0 20px;
+}
+
+.fc-parties {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.fc-partie {
+    max-width: 45%;
+}
+
+.fc-partie-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.fc-partie p {
+    font-size: 0.875rem;
+    color: #555;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.fc-meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    border: 1px solid #ddd;
+}
+
+.fc-meta-table th {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #555;
+    text-align: left;
+}
+
+.fc-meta-table td {
+    border: 1px solid #ddd;
+    padding: 12px 14px;
+    font-size: 0.875rem;
+    color: #444;
+    vertical-align: top;
+}
+
+.fc-articles-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    border: 1px solid #ddd;
+}
+
+.fc-articles-table th {
+    background: #f0fdf4;
+    border: 1px solid #ddd;
+    padding: 12px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #333;
+    text-align: center;
+}
+
+.fc-articles-table th:nth-child(2) { text-align: left; }
+
+.fc-articles-table td {
+    border: 1px solid #e5e7eb;
+    padding: 14px;
+    font-size: 0.875rem;
+    color: #444;
+    vertical-align: top;
+    text-align: center;
+}
+
+.fc-articles-table td:nth-child(2) { text-align: left; }
+
+.fc-art-num {
+    font-weight: 600;
+    color: #666;
+}
+
+.fc-art-nom {
+    font-weight: 700;
+    color: #222;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.fc-art-desc {
+    font-size: 0.8rem;
+    color: #888;
+    text-transform: uppercase;
+}
+
+.fc-articles-table tbody tr:nth-child(even) td {
+    background: #fafafa;
+}
+
+.fc-totaux {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-bottom: 40px;
+}
+
+.fc-total-row {
+    display: flex;
+    justify-content: space-between;
+    width: 320px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.fc-total-row.final {
+    border-bottom: 2px solid #333;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #222;
+    padding: 12px 0;
+}
+
+.fc-total-amount {
+    font-weight: 700;
+    color: #333;
+}
+
+.fc-banque {
+    background: #f8f9fa;
+    border-left: 4px solid #10b981;
+    padding: 16px 20px;
+    margin-bottom: 30px;
+    border-radius: 0 6px 6px 0;
+}
+
+.fc-banque h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.fc-banque p {
+    font-size: 0.8rem;
+    color: #666;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.fc-notes {
+    margin-bottom: 30px;
+    padding: 14px;
+    background: #fffbeb;
+    border-radius: 6px;
+    border: 1px solid #fde68a;
+}
+
+.fc-notes h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 4px;
+}
+
+.fc-notes p {
+    font-size: 0.8rem;
+    color: #78350f;
+    margin: 0;
+}
+
+.fc-footer {
+    border-top: 1px solid #ddd;
+    padding-top: 16px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #999;
+    font-style: italic;
+}
+
+/* ===================================
+   DESIGN 2 : PROFORMA (Coloré)
+=================================== */
+.facture-moderne {
+    font-family: 'Inter', sans-serif;
+    color: #333;
+    background: white;
+    min-height: 297mm;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.fm-bg-shapes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fm-shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+}
+
+.fm-shape-1 {
+    width: 400px;
+    height: 600px;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    top: -100px;
+    left: -100px;
+}
+
+.fm-shape-2 {
+    width: 300px;
+    height: 500px;
+    background: linear-gradient(135deg, #f59e0b, #10b981);
+    top: 50px;
+    left: 50px;
+}
+
+.fm-body {
+    position: relative;
+    z-index: 1;
+    padding: 50px;
+}
+
+.fm-header {
+    margin-bottom: 30px;
+}
+
+.fm-big-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #1e3a5f;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.fm-emetteur {
+    margin-top: 16px;
+}
+
+.fm-emetteur p {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.fm-info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 30px;
+    margin: 30px 0;
+    padding: 20px 0;
+    border-top: 2px solid #e5e7eb;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.fm-info-col {}
+
+.fm-info-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #10b981;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.fm-info-value {
+    font-size: 0.875rem;
+    color: #333;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+.fm-meta-right {
+    border-left: 2px solid #e5e7eb;
+    padding-left: 20px;
+}
+
+.fm-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+}
+
+.fm-meta-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #10b981;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.fm-meta-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.fm-articles-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+.fm-articles-table th {
+    background: linear-gradient(90deg, #10b981, #06b6d4);
+    color: white;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+}
+
+.fm-articles-table td {
+    padding: 14px 16px;
+    font-size: 0.875rem;
+    color: #444;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: top;
+}
+
+.fm-articles-table tbody tr:hover td {
+    background: rgba(16,185,129,0.03);
+}
+
+.fm-totaux {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin: 20px 0 30px;
+}
+
+.fm-total-row {
+    display: flex;
+    justify-content: space-between;
+    width: 300px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 0.875rem;
+    color: #555;
+}
+
+.fm-total-row.grand-total {
+    background: #1e3a5f;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin-top: 8px;
+    width: 310px;
+}
+
+.fm-total-label { font-weight: 600; }
+.fm-total-amount { font-weight: 700; }
+
+.fm-conditions {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #e5e7eb;
+}
+
+.fm-conditions-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #10b981;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+}
+
+.fm-conditions p {
+    font-size: 0.875rem;
+    color: #555;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.fm-banque {
+    margin-top: 16px;
+    font-size: 0.875rem;
+    color: #555;
+    line-height: 1.8;
+}
+
+.fm-footer {
+    margin-top: 20px;
+    font-size: 0.75rem;
+    color: #999;
+    font-style: italic;
+    text-align: center;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 12px;
+}
+
+/* ===================================
+   DESIGN 3 : CORPORATE (Dark Premium)
+=================================== */
+.facture-corporate {
+    font-family: 'Inter', sans-serif;
+    color: #333;
+    background: white;
+    min-height: 297mm;
+    padding: 0;
+}
+
+.fco-header {
+    background: #1e2d3d;
+    padding: 30px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fco-header-left {}
+
+.fco-logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.fco-logo-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.fco-company-name {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 0.05em;
+}
+
+.fco-company-sub {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+.fco-header-right {
+    text-align: right;
+}
+
+.fco-ref-num {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.fco-ref-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    margin: 4px 0;
+}
+
+.fco-date {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.7);
+}
+
+.fco-gold-strip {
+    height: 5px;
+    background: linear-gradient(90deg, #f59e0b, #f97316, #ef4444);
+}
+
+.fco-body {
+    padding: 40px 50px;
+}
+
+.fco-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 35px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.fco-main-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #1e2d3d;
+    letter-spacing: 0.05em;
+}
+
+.fco-total-due {
+    text-align: right;
+}
+
+.fco-total-due-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    font-weight: 700;
+}
+
+.fco-total-due-amount {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #1e2d3d;
+    margin-top: 4px;
+}
+
+.fco-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 35px;
+}
+
+.fco-partie-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #f59e0b;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #f59e0b;
+}
+
+.fco-partie p {
+    font-size: 0.875rem;
+    color: #555;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.fco-articles-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.fco-articles-table th {
+    background: #1e2d3d;
+    color: white;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.fco-articles-table td {
+    padding: 16px;
+    font-size: 0.875rem;
+    color: #444;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+}
+
+.fco-articles-table tbody tr:nth-child(odd) td {
+    background: #f8fafc;
+}
+
+.fco-articles-table tbody tr:hover td {
+    background: #f0fdf4;
+}
+
+.fco-art-nom {
+    font-weight: 700;
+    color: #1e2d3d;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.fco-art-desc {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.fco-bottom-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+}
+
+.fco-bottom-left {
+    flex: 1;
+}
+
+.fco-payment-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.fco-payment-info {
+    font-size: 0.875rem;
+    color: #555;
+    line-height: 1.8;
+}
+
+.fco-terms-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.fco-terms-text {
+    font-size: 0.8rem;
+    color: #888;
+    line-height: 1.7;
+}
+
+.fco-totaux {
+    width: 320px;
+    flex-shrink: 0;
+}
+
+.fco-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-size: 0.875rem;
+    color: #555;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.fco-total-row.final {
+    background: linear-gradient(90deg, #f59e0b, #f97316);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border: none;
+}
+
+.fco-total-label { font-weight: 500; }
+.fco-total-amount { font-weight: 700; }
+
+.fco-footer {
+    background: #1e2d3d;
+    margin-top: 40px;
+    padding: 16px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fco-footer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.8rem;
+}
+
+.fco-footer-item i {
+    color: #f59e0b;
+}
+
+.fco-footer-mentions {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.7rem;
+    font-style: italic;
+    text-align: center;
+    padding: 8px 50px;
+    background: #16212e;
+}

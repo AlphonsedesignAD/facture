@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FacturePro - Créer ma facture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================================
+           RESET & VARIABLES
+        ================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --teal:   #10b981;
+            --teal2:  #06b6d4;
+            --dark:   #1e293b;
+            --darker: #0f172a;
+            --gray:   #64748b;
+            --light:  #f1f5f9;
+            --white:  #ffffff;
+            --gold:   #f59e0b;
+            --purple: #8b5cf6;
+            --red:    #ef4444;
+            --grad:   linear-gradient(135deg, #10b981, #06b6d4);
+            --grad2:  linear-gradient(135deg, #8b5cf6, #6366f1);
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --radius: 16px;
+            --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        /* ================================
+           NAVBAR
+        ================================ */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(16,185,129,0.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+            height: 68px;
+            display: flex; align-items: center;
+            padding: 0 2rem;
+        }
+        .nav-inner {
+            max-width: 1100px; width: 100%;
+            margin: 0 auto;
+            display: flex; align-items: center;
+            justify-content: space-between;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; font-weight: 900;
+            font-size: 1.2rem; color: var(--dark);
+        }
+        .nav-logo .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--grad); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+        }
+        .nav-logo span b { color: var(--teal); }
+
+        /* Barre de progression */
+        .progress-bar {
+            display: flex; align-items: center; gap: 0;
+        }
+        .prog-step {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0 14px; position: relative;
+        }
+        .prog-num {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem;
+            background: #e2e8f0; color: #94a3b8;
+            transition: var(--transition);
+        }
+        .prog-label {
+            font-size: 0.82rem; font-weight: 600;
+            color: #94a3b8; transition: var(--transition);
+            white-space: nowrap;
+        }
+        .prog-step.active .prog-num {
+            background: var(--grad); color: white;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+        }
+        .prog-step.active .prog-label { color: var(--teal); font-weight: 700; }
+        .prog-step.done .prog-num { background: var(--teal); color: white; }
+        .prog-step.done .prog-label { color: var(--teal); }
+        .prog-line {
+            width: 50px; height: 2px;
+            background: #e2e8f0; border-radius: 2px;
+            transition: var(--transition);
+        }
+        .prog-line.done { background: var(--teal); }
+
+        /* ================================
+           LAYOUT
+        ================================ */
+        .page {
+            max-width: 960px; margin: 0 auto;
+            padding: 48px 2rem 80px;
+        }
+
+        .page-header {
+            text-align: center; margin-bottom: 44px;
+        }
+        .page-header h1 {
+            font-size: 2.2rem; font-weight: 900;
+            color: var(--darker); letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+        .page-header h1 span {
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-header p {
+            color: var(--gray); font-size: 1rem;
+            display: flex; align-items: center;
+            justify-content: center; gap: 8px;
+        }
+        .page-header p i { color: var(--teal); }
+
+        /* ================================
+           SECTIONS
+        ================================ */
+        .section {
+            background: white;
+            border-radius: 20px;
+            border: 1.5px solid #e8edf2;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: var(--transition);
+            animation: sectionIn 0.5s ease both;
+        }
+        .section:hover {
+            border-color: rgba(16,185,129,0.2);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        @keyframes sectionIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .section:nth-child(1) { animation-delay: 0.05s; }
+        .section:nth-child(2) { animation-delay: 0.10s; }
+        .section:nth-child(3) { animation-delay: 0.15s; }
+        .section:nth-child(4) { animation-delay: 0.20s; }
+        .section:nth-child(5) { animation-delay: 0.25s; }
+        .section:nth-child(6) { animation-delay: 0.30s; }
+
+        /* En-tête section */
+        .section-head {
+            display: flex; align-items: center;
+            gap: 16px; padding: 24px 28px;
+            border-bottom: 1.5px solid #f1f5f9;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .section-head:hover { background: #fafbfc; }
+
+        .sec-icon {
+            width: 46px; height: 46px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: white; flex-shrink: 0;
+            transition: var(--transition);
+        }
+        .section:hover .sec-icon { transform: scale(1.05); }
+        .si-teal   { background: var(--grad); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+        .si-purple { background: var(--grad2); box-shadow: 0 4px 12px rgba(139,92,246,0.3); }
+        .si-gold   { background: linear-gradient(135deg,#f59e0b,#f97316); box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+        .si-blue   { background: linear-gradient(135deg,#3b82f6,#2563eb); box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+        .si-dark   { background: linear-gradient(135deg,#475569,#1e293b); box-shadow: 0 4px 12px rgba(30,41,59,0.2); }
+        .si-green  { background: linear-gradient(135deg,#059669,#10b981); box-shadow: 0 4px 12px rgba(5,150,105,0.3); }
+
+        .sec-title { flex: 1; }
+        .sec-title h2 {
+            font-size: 1.05rem; font-weight: 800;
+            color: var(--darker); margin-bottom: 3px;
+        }
+        .sec-title p { font-size: 0.82rem; color: var(--gray); }
+
+        .sec-toggle {
+            color: var(--gray); font-size: 0.85rem;
+            transition: var(--transition);
+        }
+        .section.collapsed .sec-toggle { transform: rotate(-90deg); }
+
+        /* Contenu section */
+        .section-body {
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+        .section.collapsed .section-body {
+            display: none;
+        }
+
+        /* ================================
+           GRILLE FORMULAIRE
+        ================================ */
+        .fgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .span2 { grid-column: span 2; }
+
+        .field { display: flex; flex-direction: column; gap: 7px; }
+
+        label {
+            font-size: 0.82rem; font-weight: 700;
+            color: #475569; letter-spacing: 0.01em;
+            display: flex; align-items: center; gap: 6px;
+        }
+        label i { color: var(--teal); font-size: 0.78rem; }
+
+        /* Inputs */
+        .inp {
+            position: relative;
+            display: flex; align-items: center;
+        }
+        .inp-icon {
+            position: absolute; left: 14px;
+            color: #94a3b8; font-size: 0.875rem;
+            pointer-events: none; z-index: 1;
+            transition: var(--transition);
+        }
+        .inp input,
+        .inp textarea {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border: 2px solid #e8edf2;
+            border-radius: 11px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem; color: var(--dark);
+            background: #f8fafc;
+            outline: none;
+            transition: var(--transition);
+            line-height: 1.5;
+        }
+        .inp textarea {
+            padding-top: 12px; resize: vertical;
+            min-height: 80px;
+        }
+        .inp input:focus,
+        .inp textarea:focus {
+            border-color: var(--teal);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(16,185,129,0.1);
+        }
+        .inp:focus-within .inp-icon { color: var(--teal); }
+        .inp input::placeholder,
+        .inp textarea::placeholder { color: #c8d0da; }
+
+        /* ================================
+           SECTION DEVISE
+        ================================ */
+        .devise-wrap {
+            background: linear-gradient(135deg,#f0fdf4,#ecfdf5);
+            border: 1.5px solid #bbf7d0;
+            border-radius: 14px; padding: 22px;
+        }
+        .devise-titre {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.9rem; font-weight: 800;
+            color: #065f46; margin-bottom: 18px;
+        }
+        .devise-titre i { color: var(--teal); font-size: 1rem; }
+
+        .devise-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px; margin-bottom: 16px;
+        }
+        .dbtn {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 4px;
+            padding: 12px 6px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px; background: white;
+            cursor: pointer; transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            position: relative; overflow: hidden;
+        }
+        .dbtn::before {
+            content: ''; position: absolute;
+            inset: 0; background: var(--grad);
+            opacity: 0; transition: opacity 0.25s ease;
+        }
+        .dbtn:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(16,185,129,0.15); }
+        .dbtn.active { border-color: var(--teal); box-shadow: 0 4px 15px rgba(16,185,129,0.3); }
+        .dbtn.active::before { opacity: 1; }
+        .dbtn .sym {
+            font-size: 1.2rem; font-weight: 800;
+            color: var(--dark); position: relative; z-index: 1;
+            transition: color 0.25s ease;
+        }
+        .dbtn .code {
+            font-size: 0.65rem; font-weight: 700;
+            color: var(--gray); position: relative; z-index: 1;
+            transition: color 0.25s ease;
+        }
+        .dbtn.active .sym,
+        .dbtn.active .code { color: white; }
+
+        .devise-custom-row {
+            display: flex; align-items: center; gap: 12px;
+            background: white; border: 1.5px solid #e2e8f0;
+            border-radius: 12px; padding: 12px 16px;
+        }
+        .devise-custom-row label {
+            font-size: 0.82rem; font-weight: 700;
+            color: #475569; white-space: nowrap; margin: 0;
+        }
+        .devise-custom-row input {
+            flex: 1; padding: 8px 12px;
+            border: 1.5px solid #e2e8f0; border-radius: 8px;
+            font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            color: var(--dark); background: #f8fafc;
+            outline: none; transition: var(--transition);
+        }
+        .devise-custom-row input:focus {
+            border-color: var(--teal); background: white;
+        }
+        .btn-apply {
+            padding: 9px 18px;
+            background: var(--grad); border: none;
+            border-radius: 9px; color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; white-space: nowrap;
+            transition: var(--transition);
+            box-shadow: 0 3px 10px rgba(16,185,129,0.3);
+        }
+        .btn-apply:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,185,129,0.4); }
+
+        .devise-preview {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 18px; background: var(--darker);
+            border-radius: 12px; margin-top: 14px;
+            font-size: 0.875rem; color: rgba(255,255,255,0.6);
+        }
+        .devise-preview i { color: var(--teal); }
+        .devise-preview .dp-sym {
+            font-size: 1.1rem; font-weight: 900;
+            color: var(--teal);
+        }
+        .devise-preview .dp-nom { font-weight: 600; color: white; }
+
+        /* ================================
+           ARTICLES
+        ================================ */
+        .art-head {
+            display: grid;
+            grid-template-columns: 36px 1fr 88px 100px 76px 100px 38px;
+            gap: 8px; padding: 10px 14px;
+            background: #f8fafc; border-radius: 11px;
+            margin-bottom: 10px;
+            font-size: 0.72rem; font-weight: 800;
+            color: #94a3b8; text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .art-head span { display: flex; align-items: center; }
+        .art-head span.center { justify-content: center; }
+        .art-head span.right  { justify-content: flex-end; }
+
+        .art-row {
+            display: grid;
+            grid-template-columns: 36px 1fr 88px 100px 76px 100px 38px;
+            gap: 8px; padding: 12px 14px;
+            background: white;
+            border: 2px solid #e8edf2;
+            border-radius: 12px; margin-bottom: 10px;
+            align-items: center;
+            transition: var(--transition);
+            animation: rowIn 0.3s ease both;
+        }
+        @keyframes rowIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .art-row:hover {
+            border-color: rgba(16,185,129,0.35);
+            box-shadow: 0 4px 15px rgba(16,185,129,0.08);
+        }
+
+        .art-badge {
+            width: 28px; height: 28px;
+            background: var(--grad); color: white;
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .art-desc-cell {
+            display: flex; flex-direction: column; gap: 5px;
+        }
+
+        .art-input {
+            width: 100%; padding: 8px 10px;
+            border: 1.5px solid #e8edf2; border-radius: 9px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem; color: var(--dark);
+            background: #f8fafc; outline: none;
+            transition: var(--transition);
+        }
+        .art-input:focus {
+            border-color: var(--teal); background: white;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+        .art-input.small {
+            font-size: 0.75rem; color: var(--gray);
+        }
+        .art-input.center { text-align: center; }
+
+        .art-total {
+            text-align: right; font-weight: 800;
+            color: var(--teal); font-size: 0.875rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-del {
+            width: 32px; height: 32px;
+            background: none; border: 1.5px solid #e8edf2;
+            border-radius: 9px; color: #94a3b8;
+            cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 0.82rem; transition: var(--transition);
+        }
+        .btn-del:hover {
+            background: #fee2e2; border-color: #fca5a5;
+            color: var(--red); transform: scale(1.1);
+        }
+
+        .btn-add-art {
+            display: flex; align-items: center;
+            justify-content: center; gap: 10px;
+            width: 100%; padding: 14px;
+            background: none; border: 2px dashed #d1d9e0;
+            border-radius: 12px; color: #94a3b8;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; margin-bottom: 24px;
+            transition: var(--transition);
+        }
+        .btn-add-art:hover {
+            border-color: var(--teal); color: var(--teal);
+            background: rgba(16,185,129,0.04);
+            transform: translateY(-1px);
+        }
+        .btn-add-art i { font-size: 1rem; }
+
+        /* ================================
+           TOTAUX
+        ================================ */
+        .totaux-outer { display: flex; justify-content: flex-end; }
+        .totaux-box {
+            width: 390px;
+            border: 2px solid #e8edf2;
+            border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+        .tot-row {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 13px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.875rem; color: var(--gray);
+            transition: background 0.2s ease;
+        }
+        .tot-row:hover { background: #fafbfc; }
+        .tot-row .val {
+            font-weight: 700; color: var(--dark);
+            font-variant-numeric: tabular-nums;
+        }
+        .tot-row.final {
+            background: var(--grad);
+            border: none; padding: 16px 20px;
+        }
+        .tot-row.final span { color: white; font-weight: 800; font-size: 1rem; }
+        .tot-row.final .val { color: white; font-size: 1.1rem; }
+
+        .acompte-inp {
+            width: 130px; padding: 7px 12px;
+            border: 1.5px solid #e2e8f0; border-radius: 9px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem; text-align: right;
+            outline: none; background: #f8fafc;
+            color: var(--dark); transition: var(--transition);
+            font-variant-numeric: tabular-nums;
+        }
+        .acompte-inp:focus {
+            border-color: var(--teal); background: white;
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+        }
+
+        /* ================================
+           BOUTONS ACTIONS
+        ================================ */
+        .form-actions {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 16px 0 0;
+            gap: 16px;
+        }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px; background: white;
+            border: 2px solid #e2e8f0; border-radius: 13px;
+            color: var(--gray); font-family: 'Inter', sans-serif;
+            font-size: 0.95rem; font-weight: 700;
+            text-decoration: none; cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-back:hover {
+            background: var(--light); color: var(--dark);
+            border-color: #c8d4de; transform: translateX(-2px);
+        }
+
+        .btn-next {
+            display: inline-flex; align-items: center; gap: 12px;
+            padding: 16px 36px;
+            background: var(--grad); border: none;
+            border-radius: 13px; color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem; font-weight: 800;
+            cursor: pointer; transition: var(--transition);
+            box-shadow: 0 6px 24px rgba(16,185,129,0.35);
+            position: relative; overflow: hidden;
+        }
+        .btn-next::before {
+            content: ''; position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-next:hover::before { left: 100%; }
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16,185,129,0.45);
+        }
+        .btn-next .arrow {
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+            transition: transform 0.3s ease;
+        }
+        .btn-next:hover .arrow { transform: translateX(3px); }
+
+        /* ================================
+           TOAST NOTIFICATION
+        ================================ */
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            background: var(--darker); color: white;
+            padding: 14px 20px; border-radius: 12px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.875rem; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 9999; transform: translateY(100px);
+            opacity: 0; transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { font-size: 1.1rem; }
+        .toast.success i { color: var(--teal); }
+        .toast.error   i { color: var(--red); }
+
+        /* ================================
+           RESPONSIVE
+        ================================ */
+        @media (max-width: 768px) {
+            .page { padding: 24px 1rem 60px; }
+            .page-header h1 { font-size: 1.6rem; }
+            .progress-bar { display: none; }
+            .fgrid { grid-template-columns: 1fr; }
+            .span2 { grid-column: span 1; }
+            .devise-grid { grid-template-columns: repeat(3, 1fr); }
+            .art-head { display: none; }
+            .art-row {
+                grid-template-columns: 36px 1fr 38px;
+                grid-template-rows: auto auto auto;
+            }
+            .art-row > div:nth-child(3),
+            .art-row > div:nth-child(4),
+            .art-row > div:nth-child(5) {
+                grid-column: 2;
+            }
+            .art-total { grid-column: 1 / -1; text-align: right; }
+            .totaux-box { width: 100%; }
+            .totaux-outer { justify-content: stretch; }
+            .form-actions { flex-wrap: wrap; }
+            .btn-back, .btn-next { flex: 1; justify-content: center; }
+            .section-head { padding: 18px 20px; }
+            .section-body { padding: 20px; }
+        }
+
+        @media (max-width: 480px) {
+            .devise-grid { grid-template-columns: repeat(3, 1fr); }
+            .navbar { padding: 0 1rem; }
+            .art-row { grid-template-columns: 1fr 38px; }
+            .art-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================== -->
+    <!-- NAVBAR                  -->
+    <!-- ======================== -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon"><i class="fas fa-file-invoice"></i></div>
+                <span>Facture<b>Pro</b></span>
+            </a>
+            <div class="progress-bar">
+                <div class="prog-step active">
+                    <div class="prog-num">1</div>
+                    <div class="prog-label">Informations</div>
+                </div>
+                <div class="prog-line"></div>
+                <div class="prog-step">
+                    <div class="prog-num">2</div>
+                    <div class="prog-label">Design</div>
+                </div>
+                <div class="prog-line"></div>
+                <div class="prog-step">
+                    <div class="prog-num">3</div>
+                    <div class="prog-label">Résultat</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================== -->
+    <!-- CONTENU                 -->
+    <!-- ======================== -->
+    <div class="page">
+
+        <div class="page-header">
+            <h1>Créez votre <span>facture</span></h1>
+            <p><i class="fas fa-info-circle"></i> Tous les champs sont optionnels — remplissez ce dont vous avez besoin</p>
+        </div>
+
+        <!-- ===================== -->
+        <!-- 1. DEVISE             -->
+        <!-- ===================== -->
+        <div class="section" id="sec-devise">
+            <div class="section-head" onclick="toggleSection('sec-devise')">
+                <div class="sec-icon si-green"><i class="fas fa-coins"></i></div>
+                <div class="sec-title">
+                    <h2>Devise de la facture</h2>
+                    <p>Choisissez la devise pour tous les montants</p>
+                </div>
+                <i class="fas fa-chevron-down sec-toggle"></i>
+            </div>
+            <div class="section-body">
+                <div class="devise-wrap">
+                    <div class="devise-titre">
+                        <i class="fas fa-hand-pointer"></i>
+                        Sélectionnez votre devise
+                    </div>
+                    <div class="devise-grid">
+                        <button type="button" class="dbtn active" onclick="setDevise('€','EUR - Euro',this)">
+                            <span class="sym">€</span><span class="code">EUR</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('$','USD - Dollar US',this)">
+                            <span class="sym">$</span><span class="code">USD</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('£','GBP - Livre Sterling',this)">
+                            <span class="sym">£</span><span class="code">GBP</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('CHF','CHF - Franc Suisse',this)">
+                            <span class="sym" style="font-size:0.9rem">CHF</span><span class="code">CHF</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('CA$','CAD - Dollar Canadien',this)">
+                            <span class="sym" style="font-size:0.9rem">CA$</span><span class="code">CAD</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('¥','JPY - Yen Japonais',this)">
+                            <span class="sym">¥</span><span class="code">JPY</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('د.م.','MAD - Dirham Marocain',this)">
+                            <span class="sym" style="font-size:0.85rem">د.م.</span><span class="code">MAD</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('DZD','DZD - Dinar Algérien',this)">
+                            <span class="sym" style="font-size:0.85rem">DZD</span><span class="code">DZD</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('TND','TND - Dinar Tunisien',this)">
+                            <span class="sym" style="font-size:0.85rem">TND</span><span class="code">TND</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('FCFA','XOF - Franc CFA',this)">
+                            <span class="sym" style="font-size:0.75rem">FCFA</span><span class="code">XOF</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('AED','AED - Dirham Émirati',this)">
+                            <span class="sym" style="font-size:0.85rem">AED</span><span class="code">AED</span>
+                        </button>
+                        <button type="button" class="dbtn" onclick="setDevise('R$','BRL - Réal Brésilien',this)">
+                            <span class="sym">R$</span><span class="code">BRL</span>
+                        </button>
+                    </div>
+                    <div class="devise-custom-row">
+                        <label><i class="fas fa-pen" style="color:var(--teal)"></i>Autre :</label>
+                        <input type="text" id="deviseCustom" placeholder="Ex: ₹  ou  Ar  ou  SAR">
+                        <button type="button" class="btn-apply" onclick="appliquerCustom()">
+                            <i class="fas fa-check"></i> Appliquer
+                        </button>
+                    </div>
+                    <div class="devise-preview">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Devise sélectionnée :</span>
+                        <span class="dp-sym" id="dpSym">€</span>
+                        <span class="dp-nom" id="dpNom">EUR - Euro</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- 2. ÉMETTEUR           -->
+        <!-- ===================== -->
+        <div class="section" id="sec-emetteur">
+            <div class="section-head" onclick="toggleSection('sec-emetteur')">
+                <div class="sec-icon si-teal"><i class="fas fa-building"></i></div>
+                <div class="sec-title">
+                    <h2>Vos informations (Émetteur)</h2>
+                    <p>Votre entreprise ou vos coordonnées personnelles</p>
+                </div>
+                <i class="fas fa-chevron-down sec-toggle"></i>
+            </div>
+            <div class="section-body">
+                <div class="fgrid">
+                    <div class="field span2">
+                        <label><i class="fas fa-user"></i> Nom / Entreprise</label>
+                        <div class="inp">
+                            <i class="fas fa-user inp-icon"></i>
+                            <input type="text" id="eNom" placeholder="Ex: Jean Dupont ou SARL Dupont">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                        <div class="inp">
+                            <i class="fas fa-map-marker-alt inp-icon"></i>
+                            <input type="text" id="eAdresse" placeholder="Ex: 12 rue de la Paix">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-city"></i> Code Postal & Ville</label>
+                        <div class="inp">
+                            <i class="fas fa-city inp-icon"></i>
+                            <input type="text" id="eVille" placeholder="Ex: 75001 Paris">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-phone"></i> Téléphone</label>
+                        <div class="inp">
+                            <i class="fas fa-phone inp-icon"></i>
+                            <input type="text" id="eTel" placeholder="Ex: 01 23 45 67 89">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <div class="inp">
+                            <i class="fas fa-envelope inp-icon"></i>
+                            <input type="text" id="eEmail" placeholder="Ex: contact@entreprise.fr">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-id-card"></i> N° SIRET</label>
+                        <div class="inp">
+                            <i class="fas fa-id-card inp-icon"></i>
+                            <input type="text" id="eSiret" placeholder="Ex: 123 456 789 00015">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-percentage"></i> N° TVA Intracom.</label>
+                        <div class="inp">
+                            <i class="fas fa-percentage inp-icon"></i>
+                            <input type="text" id="eTva" placeholder="Ex: FR12345678901">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- 3. CLIENT             -->
+        <!-- ===================== -->
+        <div class="section" id="sec-client">
+            <div class="section-head" onclick="toggleSection('sec-client')">
+                <div class="sec-icon si-purple"><i class="fas fa-user-tie"></i></div>
+                <div class="sec-title">
+                    <h2>Informations du client</h2>
+                    <p>Coordonnées de votre client ou destinataire</p>
+                </div>
+                <i class="fas fa-chevron-down sec-toggle"></i>
+            </div>
+            <div class="section-body">
+                <div class="fgrid">
+                    <div class="field span2">
+                        <label><i class="fas fa-user"></i> Nom / Entreprise</label>
+                        <div class="inp">
+                            <i class="fas fa-user inp-icon"></i>
+                            <input type="text" id="cNom" placeholder="Ex: Marie Martin ou SARL Martin">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                        <div class="inp">
+                            <i class="fas fa-map-marker-alt inp-icon"></i>
+                            <input type="text" id="cAdresse" placeholder="Ex: 5 avenue Victor Hugo">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-city"></i> Code Postal & Ville</label>
+                        <div class="inp">
+                            <i class="fas fa-city inp-icon"></i>
+                            <input type="text" id="cVille" placeholder="Ex: 69000 Lyon">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-phone"></i> Téléphone</label>
+                        <div class="inp">
+                            <i class="fas fa-phone inp-icon"></i>
+                            <input type="text" id="cTel" placeholder="Ex: 04 56 78 90 12">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <div class="inp">
+                            <i class="fas fa-envelope inp-icon"></i>
+                            <input type="text" id="cEmail" placeholder="Ex: client@email.fr">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- 4. DÉTAILS FACTURE    -->
+        <!-- ===================== -->
+        <div class="section" id="sec-facture">
+            <div class="section-head" onclick="toggleSection('sec-facture')">
+                <div class="sec-icon si-gold"><i class="fas fa-file-alt"></i></div>
+                <div class="sec-title">
+                    <h2>Détails de la facture</h2>
+                    <p>Numéro, dates et conditions</p>
+                </div>
+                <i class="fas fa-chevron-down sec-toggle"></i>
+            </div>
+            <div class="section-body">
+                <div class="fgrid">
+                    <div class="field">
+                        <label><i class="fas fa-hashtag"></i> Numéro de facture</label>
+                        <div class="inp">
+                            <i class="fas fa-hashtag inp-icon"></i>
+                            <input type="text" id="fNumero" placeholder="Ex: FAC-2024-001">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-calendar"></i> Date de facturation</label>
+                        <div class="inp">
+                            <i class="fas fa-calendar inp-icon"></i>
+                            <input type="date" id="fDate">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-truck"></i> Date de livraison</label>
+                        <div class="inp">
+                            <i class="fas fa-truck inp-icon"></i>
+                            <input type="date" id="fLivraison">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-clock"></i> Date d'échéance</label>
+                        <div class="inp">
+                            <i class="fas fa-clock inp-icon"></i>
+                            <input type="date" id="fEcheance">
+                        </div>
+                    </div>
+                    <div class="field span2">
+                        <label><i class="fas fa-handshake"></i> Conditions de règlement</label>
+                        <div class="inp">
+                            <i class="fas fa-handshake inp-icon"></i>
+                            <input type="text" id="fConditions" placeholder="Ex: À payer sous 30 jours par virement bancaire">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- 5. ARTICLES           -->
+        <!-- ===================== -->
+        <div class="section" id="sec-articles">
+            <div class="section-head" onclick="toggleSection('sec-articles')">
+                <div class="sec-icon si-blue"><i class="fas fa-list"></i></div>
+                <div class="sec-title">
+                    <h2>Articles / Prestations</h2>
+                    <p>Calcul automatique en temps réel</p>
+                </div>
+                <i class="fas fa-chevron-down sec-toggle"></i>
+            </div>
+            <div class="section-body">
+
+                <div class="art-head">
+                    <span>#</span>
+                    <span>Désignation</span>
+                    <span class="center">Quantité</span>
+                    <span class="center">Prix HT</span>
+                    <span class="center">TVA %</span>
+                    <span class="right">Total HT</span>
+                    <span></span>
+                </div>
+
+                <div id="listeArticles"></div>
+
+                <button type="button" class="btn-add-art" id="btnAjouter">
+                    <i class="fas fa-plus-circle"></i>
+                    Ajouter un article ou une prestation
+                </button>
+
+                <div class="totaux-outer">
+                    <div class="totaux-box">
+                        <div class="tot-row">
+                            <span>Sous-total HT</span>
+                            <span class="val" id="affHT">0,00 €</span>
+                        </div>
+                        <div class="tot-row">
+                            <span>Total TVA</span>
+                            <span class="val" id="affTVA">0,00 €</span>
+                        </div>
+                        <div class="tot-row">
+                            <span>Acompte versé</span>
+                            <input type="number" class="acompte-inp" id="acompte" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="tot-row final">
+                            <span>TOTAL TTC</span>
+                            <span class="val" id="affTTC">0,00 €</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- 6. BANQUE & NOTES     -->
+        <!-- ===================== -->
+        <div class="section" id="sec-banque">
+            <div class="section-head" onclick="toggleSection('sec-banque')">
+                <div class="sec-icon si-dark"><i class="fas fa-university"></i></div>
+                <div class="sec-title">
+                    <h2>Banque & Notes</h2>
+                    <p>Coordonnées bancaires et informations complémentaires</p>
+                </div>
+                <i class="fas fa-chevron-down sec-toggle"></i>
+            </div>
+            <div class="section-body">
+                <div class="fgrid">
+                    <div class="field">
+                        <label><i class="fas fa-landmark"></i> Nom de la banque</label>
+                        <div class="inp">
+                            <i class="fas fa-landmark inp-icon"></i>
+                            <input type="text" id="bNom" placeholder="Ex: BNP Paribas">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-credit-card"></i> IBAN</label>
+                        <div class="inp">
+                            <i class="fas fa-credit-card inp-icon"></i>
+                            <input type="text" id="bIBAN" placeholder="Ex: FR76 1234 5678 9012 3456">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-code"></i> BIC / SWIFT</label>
+                        <div class="inp">
+                            <i class="fas fa-code inp-icon"></i>
+                            <input type="text" id="bBIC" placeholder="Ex: BNPAFRPP">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label><i class="fas fa-gavel"></i> Mentions légales</label>
+                        <div class="inp">
+                            <i class="fas fa-gavel inp-icon"></i>
+                            <input type="text" id="mentions" placeholder="Ex: TVA non applicable, art. 293B du CGI">
+                        </div>
+                    </div>
+                    <div class="field span2">
+                        <label><i class="fas fa-sticky-note"></i> Notes / Commentaires</label>
+                        <div class="inp" style="align-items:flex-start">
+                            <i class="fas fa-sticky-note inp-icon" style="top:14px;position:absolute"></i>
+                            <textarea id="notes" rows="3" placeholder="Ex: Merci pour votre confiance. N'hésitez pas à nous contacter pour toute question."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- BOUTONS               -->
+        <!-- ===================== -->
+        <div class="form-actions">
+            <a href="index.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Retour
+            </a>
+            <button type="button" id="btnSuivant" class="btn-next">
+                <i class="fas fa-palette"></i>
+                Choisir le design
+                <div class="arrow"><i class="fas fa-arrow-right"></i></div>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMsg">Données sauvegardées !</span>
+    </div>
+
+    <script>
+    // ============================================
+    // VARIABLES GLOBALES
+    // ============================================
+    var nbArt = 0;
+    var devise = '€';
+    var deviseNom = 'EUR - Euro';
+
+    // ============================================
+    // INIT
+    // ============================================
+    (function init() {
+        // Date du jour
+        document.getElementById('fDate').value =
+            new Date().toISOString().split('T')[0];
+
+        // Numéro auto
+        var yr  = new Date().getFullYear();
+        var num = String(Math.floor(Math.random() * 900) + 100).padStart(3,'0');
+        document.getElementById('fNumero').value = 'FAC-' + yr + '-' + num;
+
+        // Charger données sauvées
+        var raw = sessionStorage.getItem('factureData');
+        if (raw) {
+            try { charger(JSON.parse(raw)); }
+            catch(e) { ajouterArticle(); }
+        } else {
+            ajouterArticle();
+        }
+
+        // Bouton ajouter article
+        document.getElementById('btnAjouter').onclick = ajouterArticle;
+
+        // Acompte
+        document.getElementById('acompte').oninput = calcTotaux;
+
+        // Bouton suivant
+        document.getElementById('btnSuivant').onclick = function() {
+            var data = collecter();
+            sessionStorage.setItem('factureData', JSON.stringify(data));
+            showToast('Données sauvegardées !', 'success');
+            setTimeout(function() {
+                window.location.href = 'design.html';
+            }, 600);
+        };
+    })();
+
+    // ============================================
+    // TOGGLE SECTION (accordéon)
+    // ============================================
+    function toggleSection(id) {
+        var sec = document.getElementById(id);
+        sec.classList.toggle('collapsed');
+    }
+
+    // ============================================
+    // GESTION DEVISE
+    // ============================================
+    function setDevise(sym, nom, btn) {
+        document.querySelectorAll('.dbtn').forEach(function(b) {
+            b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        devise    = sym;
+        deviseNom = nom;
+        document.getElementById('dpSym').textContent = sym;
+        document.getElementById('dpNom').textContent = nom;
+        document.getElementById('deviseCustom').value = '';
+        updateAllTotals();
+    }
+
+    function appliquerCustom() {
+        var val = document.getElementById('deviseCustom').value.trim();
+        if (!val) {
+            document.getElementById('deviseCustom').style.borderColor = '#ef4444';
+            setTimeout(function() {
+                document.getElementById('deviseCustom').style.borderColor = '';
+            }, 1500);
+            return;
+        }
+        document.querySelectorAll('.dbtn').forEach(function(b) {
+            b.classList.remove('active');
+        });
+        devise    = val;
+        deviseNom = val + ' - Devise personnalisée';
+        document.getElementById('dpSym').textContent = val;
+        document.getElementById('dpNom').textContent = deviseNom;
+        updateAllTotals();
+        showToast('Devise "' + val + '" appliquée !', 'success');
+    }
+
+    // ============================================
+    // FORMAT MONTANT
+    // ============================================
+    function fmt(n) {
+        var v = parseFloat(n) || 0;
+        return new Intl.NumberFormat('fr-FR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(v) + ' ' + devise;
+    }
+
+    // ============================================
+    // AJOUTER ARTICLE
+    // ============================================
+    function ajouterArticle() {
+        nbArt++;
+        var liste = document.getElementById('listeArticles');
+        var div   = document.createElement('div');
+        div.className = 'art-row';
+        div.id = 'artRow' + nbArt;
+
+        div.innerHTML =
+            '<div class="art-badge">' + nbArt + '</div>' +
+            '<div class="art-desc-cell">' +
+                '<input class="art-input art-nom" type="text" placeholder="Nom du produit / service">' +
+                '<input class="art-input art-input small art-desc" type="text" placeholder="Description (optionnel)">' +
+            '</div>' +
+            '<div><input class="art-input center art-qte" type="number" value="1" min="0" step="0.01"></div>' +
+            '<div><input class="art-input center art-prix" type="number" value="0" min="0" step="0.01"></div>' +
+            '<div><input class="art-input center art-tva" type="number" value="20" min="0" max="100"></div>' +
+            '<div class="art-total">0,00 ' + devise + '</div>' +
+            '<button type="button" class="btn-del" onclick="supprimerArt(this)" title="Supprimer">' +
+                '<i class="fas fa-trash-alt"></i>' +
+            '</button>';
+
+        liste.appendChild(div);
+
+        // Listeners calcul
+        ['art-qte','art-prix','art-tva'].forEach(function(cls) {
+            div.querySelector('.' + cls).addEventListener('input', function() {
+                calcLigne(div);
+                calcTotaux();
+            });
+        });
+
+        // Animation
+        div.style.opacity = '0';
+        div.style.transform = 'translateX(-12px)';
+        requestAnimationFrame(function() {
+            div.style.transition = 'all 0.3s ease';
+            div.style.opacity  = '1';
+            div.style.transform = 'translateX(0)';
+        });
+
+        calcTotaux();
+    }
+
+    // ============================================
+    // CALCULER UNE LIGNE
+    // ============================================
+    function calcLigne(div) {
+        var q = parseFloat(div.querySelector('.art-qte').value)  || 0;
+        var p = parseFloat(div.querySelector('.art-prix').value) || 0;
+        var t = q * p;
+        div.querySelector('.art-total').textContent = fmt(t);
+        return t;
+    }
+
+    // ============================================
+    // CALCULER TOTAUX
+    // ============================================
+    function calcTotaux() {
+        var rows = document.querySelectorAll('.art-row');
+        var ht = 0, tva = 0;
+        rows.forEach(function(r) {
+            var q  = parseFloat(r.querySelector('.art-qte').value)  || 0;
+            var p  = parseFloat(r.querySelector('.art-prix').value) || 0;
+            var tv = parseFloat(r.querySelector('.art-tva').value)  || 0;
+            var total = q * p;
+            ht  += total;
+            tva += total * tv / 100;
+        });
+        var acompte = parseFloat(document.getElementById('acompte').value) || 0;
+        var ttc = Math.max(0, ht + tva - acompte);
+
+        document.getElementById('affHT').textContent  = fmt(ht);
+        document.getElementById('affTVA').textContent = fmt(tva);
+        document.getElementById('affTTC').textContent = fmt(ttc);
+    }
+
+    // ============================================
+    // MAJ TOUS LES TOTAUX (changement devise)
+    // ============================================
+    function updateAllTotals() {
+        document.querySelectorAll('.art-row').forEach(function(div) {
+            calcLigne(div);
+        });
+        calcTotaux();
+    }
+
+    // ============================================
+    // SUPPRIMER ARTICLE
+    // ============================================
+    function supprimerArt(btn) {
+        var rows = document.querySelectorAll('.art-row');
+        var row  = btn.closest('.art-row');
+        if (rows.length <= 1) {
+            // Vider au lieu de supprimer
+            row.querySelector('.art-nom').value  = '';
+            row.querySelector('.art-desc').value = '';
+            row.querySelector('.art-qte').value  = '1';
+            row.querySelector('.art-prix').value = '0';
+            row.querySelector('.art-tva').value  = '20';
+            row.querySelector('.art-total').textContent = fmt(0);
+            calcTotaux();
+            return;
+        }
+        row.style.transition = 'all 0.25s ease';
+        row.style.opacity    = '0';
+        row.style.transform  = 'translateX(16px)';
+        setTimeout(function() {
+            row.remove();
+            renumeroter();
+            calcTotaux();
+        }, 250);
+    }
+
+    // ============================================
+    // RENUMÉROTER
+    // ============================================
+    function renumeroter() {
+        document.querySelectorAll('.art-row').forEach(function(r, i) {
+            r.querySelector('.art-badge').textContent = i + 1;
+        });
+    }
+
+    // ============================================
+    // COLLECTER LES DONNÉES
+    // ============================================
+    function collecter() {
+        var rows = document.querySelectorAll('.art-row');
+        var arts = [];
+        rows.forEach(function(r, i) {
+            var q  = parseFloat(r.querySelector('.art-qte').value)  || 0;
+            var p  = parseFloat(r.querySelector('.art-prix').value) || 0;
+            var tv = parseFloat(r.querySelector('.art-tva').value)  || 0;
+            var ht = q * p;
+            var mtva = ht * tv / 100;
+            arts.push({
+                numero: i+1,
+                nom:         r.querySelector('.art-nom').value.trim(),
+                description: r.querySelector('.art-desc').value.trim(),
+                quantite:    q,
+                prixUnitaire: p,
+                tauxTVA:     tv,
+                totalHT:     ht,
+                montantTVA:  mtva,
+                totalTTC:    ht + mtva
+            });
+        });
+
+        var ht  = arts.reduce(function(s,a){ return s + a.totalHT; }, 0);
+        var tva = arts.reduce(function(s,a){ return s + a.montantTVA; }, 0);
+        var ac  = parseFloat(document.getElementById('acompte').value) || 0;
+
+        return {
+            devise: { symbole: devise, nom: deviseNom },
+            emetteur: {
+                nom:    g('eNom'),  adresse: g('eAdresse'),
+                ville:  g('eVille'), tel:   g('eTel'),
+                email:  g('eEmail'), siret: g('eSiret'),
+                tva:    g('eTva')
+            },
+            client: {
+                nom:    g('cNom'),  adresse: g('cAdresse'),
+                ville:  g('cVille'), tel:   g('cTel'),
+                email:  g('cEmail')
+            },
+            facture: {
+                numero:       g('fNumero'),
+                date:         g('fDate'),
+                dateLivraison: g('fLivraison'),
+                echeance:     g('fEcheance'),
+                conditions:   g('fConditions')
+            },
+            articles: arts,
+            totaux: {
+                sousTotalHT: ht,
+                totalTVA:    tva,
+                acompte:     ac,
+                totalTTC:    Math.max(0, ht + tva - ac)
+            },
+            banque: {
+                nom:  g('bNom'),
+                iban: g('bIBAN'),
+                bic:  g('bBIC')
+            },
+            mentionsLegales: g('mentions'),
+            notes:           g('notes')
+        };
+    }
+
+    // ============================================
+    // CHARGER LES DONNÉES SAUVÉES
+    // ============================================
+    function charger(d) {
+        if (!d) { ajouterArticle(); return; }
+
+        // Devise
+        if (d.devise) {
+            devise    = d.devise.symbole || '€';
+            deviseNom = d.devise.nom     || 'EUR - Euro';
+            document.getElementById('dpSym').textContent = devise;
+            document.getElementById('dpNom').textContent = deviseNom;
+            // Activer le bon bouton
+            document.querySelectorAll('.dbtn').forEach(function(b) {
+                b.classList.remove('active');
+                var bSym = b.querySelector('.sym').textContent.trim();
+                if (bSym === devise) b.classList.add('active');
+            });
+        }
+
+        // Émetteur
+        if (d.emetteur) {
+            s('eNom',d.emetteur.nom);   s('eAdresse',d.emetteur.adresse);
+            s('eVille',d.emetteur.ville); s('eTel',d.emetteur.tel);
+            s('eEmail',d.emetteur.email); s('eSiret',d.emetteur.siret);
+            s('eTva',d.emetteur.tva);
+        }
+        // Client
+        if (d.client) {
+            s('cNom',d.client.nom);   s('cAdresse',d.client.adresse);
+            s('cVille',d.client.ville); s('cTel',d.client.tel);
+            s('cEmail',d.client.email);
+        }
+        // Facture
+        if (d.facture) {
+            s('fNumero',d.facture.numero); s('fDate',d.facture.date);
+            s('fLivraison',d.facture.dateLivraison);
+            s('fEcheance',d.facture.echeance);
+            s('fConditions',d.facture.conditions);
+        }
+        // Articles
+        if (d.articles && d.articles.length > 0) {
+            document.getElementById('listeArticles').innerHTML = '';
+            nbArt = 0;
+            d.articles.forEach(function(a) {
+                ajouterArticle();
+                var rows = document.querySelectorAll('.art-row');
+                var row  = rows[rows.length - 1];
+                row.querySelector('.art-nom').value  = a.nom || '';
+                row.querySelector('.art-desc').value = a.description || '';
+                row.querySelector('.art-qte').value  = a.quantite || 1;
+                row.querySelector('.art-prix').value = a.prixUnitaire || 0;
+                row.querySelector('.art-tva').value  = a.tauxTVA || 20;
+                calcLigne(row);
+            });
+        } else {
+            ajouterArticle();
+        }
+        // Acompte
+        if (d.totaux) s('acompte', d.totaux.acompte || 0);
+        // Banque
+        if (d.banque) {
+            s('bNom',d.banque.nom);
+            s('bIBAN',d.banque.iban);
+            s('bBIC',d.banque.bic);
+        }
+        s('mentions', d.mentionsLegales);
+        s('notes', d.notes);
+        calcTotaux();
+    }
+
+    // ============================================
+    // TOAST
+    // ============================================
+    function showToast(msg, type) {
+        var toast = document.getElementById('toast');
+        var icon  = toast.querySelector('i');
+        document.getElementById('toastMsg').textContent = msg;
+        toast.className = 'toast ' + (type || 'success');
+        icon.className  = type === 'error'
+            ? 'fas fa-times-circle'
+            : 'fas fa-check-circle';
+        toast.classList.add('show');
+        setTimeout(function() {
+            toast.classList.remove('show');
+        }, 2800);
+    }
+
+    // ============================================
+    // HELPERS
+    // ============================================
+    function g(id) {
+        var e = document.getElementById(id);
+        return e ? e.value.trim() : '';
+    }
+    function s(id, val) {
+        var e = document.getElementById(id);
+        if (e && val != null) e.value = val;
+    }
+    </script>
+
+</body>
+</html>

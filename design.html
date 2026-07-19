@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FacturePro - Choisir le Design</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================================
+           RESET & VARIABLES
+        ================================ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --teal:   #10b981;
+            --teal2:  #06b6d4;
+            --dark:   #1e293b;
+            --darker: #0f172a;
+            --gray:   #64748b;
+            --light:  #f1f5f9;
+            --white:  #ffffff;
+            --gold:   #f59e0b;
+            --purple: #8b5cf6;
+            --grad:   linear-gradient(135deg, #10b981, #06b6d4);
+            --grad2:  linear-gradient(135deg, #8b5cf6, #6366f1);
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        /* ================================
+           NAVBAR
+        ================================ */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(16,185,129,0.1);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+            height: 68px;
+            display: flex; align-items: center;
+            padding: 0 2rem;
+        }
+        .nav-inner {
+            max-width: 1200px; width: 100%;
+            margin: 0 auto;
+            display: flex; align-items: center;
+            justify-content: space-between;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; font-weight: 900;
+            font-size: 1.2rem; color: var(--dark);
+        }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--grad); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+        }
+        .nav-logo span b { color: var(--teal); }
+
+        /* Progress bar */
+        .progress-bar {
+            display: flex; align-items: center;
+        }
+        .prog-step {
+            display: flex; align-items: center;
+            gap: 8px; padding: 0 14px;
+        }
+        .prog-num {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem;
+            transition: var(--transition);
+        }
+        .prog-num.done    { background: var(--teal); color: white; }
+        .prog-num.active  { background: var(--grad); color: white; box-shadow: 0 4px 12px rgba(16,185,129,0.4); }
+        .prog-num.pending { background: #e2e8f0; color: #94a3b8; }
+        .prog-label {
+            font-size: 0.82rem; font-weight: 600;
+            white-space: nowrap; transition: var(--transition);
+        }
+        .prog-label.done    { color: var(--teal); }
+        .prog-label.active  { color: var(--teal); font-weight: 700; }
+        .prog-label.pending { color: #94a3b8; }
+        .prog-line {
+            width: 50px; height: 2px;
+            border-radius: 2px; transition: var(--transition);
+        }
+        .prog-line.done    { background: var(--teal); }
+        .prog-line.pending { background: #e2e8f0; }
+
+        /* ================================
+           PAGE LAYOUT
+        ================================ */
+        .page {
+            max-width: 1200px; margin: 0 auto;
+            padding: 50px 2rem 80px;
+        }
+
+        /* Header page */
+        .page-header {
+            text-align: center; margin-bottom: 50px;
+            animation: fadeDown 0.6s ease both;
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .page-header .badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg,rgba(16,185,129,0.12),rgba(6,182,212,0.12));
+            border: 1px solid rgba(16,185,129,0.25);
+            color: #059669; padding: 7px 18px;
+            border-radius: 100px; font-size: 0.82rem;
+            font-weight: 700; margin-bottom: 20px;
+        }
+        .page-header .badge .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--teal);
+            animation: blink 2s ease infinite;
+        }
+        @keyframes blink {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.4); }
+        }
+        .page-header h1 {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 900; color: var(--darker);
+            letter-spacing: -0.02em; margin-bottom: 12px;
+        }
+        .page-header h1 span {
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-header p {
+            color: var(--gray); font-size: 1rem;
+            max-width: 500px; margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ================================
+           GRILLE DES DESIGNS
+        ================================ */
+        .designs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px; margin-bottom: 44px;
+        }
+
+        /* ================================
+           CARTE DESIGN
+        ================================ */
+        .design-card {
+            background: white;
+            border-radius: var(--radius);
+            border: 3px solid #e8edf2;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            animation: cardIn 0.5s ease both;
+        }
+        .design-card:nth-child(1) { animation-delay: 0.1s; }
+        .design-card:nth-child(2) { animation-delay: 0.2s; }
+        .design-card:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .design-card:hover {
+            border-color: rgba(16,185,129,0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+        }
+        .design-card.selected {
+            border-color: var(--teal);
+            box-shadow:
+                0 0 0 4px rgba(16,185,129,0.15),
+                0 24px 60px rgba(0,0,0,0.12);
+            transform: translateY(-8px);
+        }
+
+        /* Check icon de sélection */
+        .card-check {
+            position: absolute; top: 14px; right: 14px;
+            width: 34px; height: 34px;
+            background: var(--grad);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.9rem;
+            opacity: 0; transform: scale(0.5);
+            transition: var(--transition);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+        }
+        .design-card.selected .card-check {
+            opacity: 1; transform: scale(1);
+        }
+
+        /* Zone preview */
+        .card-preview {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 24px 20px;
+            display: flex; align-items: center;
+            justify-content: center;
+            min-height: 260px;
+            position: relative; overflow: hidden;
+            transition: var(--transition);
+        }
+        .design-card:hover .card-preview,
+        .design-card.selected .card-preview {
+            background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+        }
+
+        /* Effet de brillance au hover */
+        .card-preview::after {
+            content: ''; position: absolute;
+            top: -50%; left: -60%;
+            width: 40%; height: 200%;
+            background: linear-gradient(
+                to right,
+                transparent,
+                rgba(255,255,255,0.4),
+                transparent
+            );
+            transform: skewX(-15deg);
+            transition: left 0.6s ease;
+            opacity: 0;
+        }
+        .design-card:hover .card-preview::after {
+            left: 130%; opacity: 1;
+        }
+
+        /* Wrapper facture mini */
+        .mini-facture {
+            width: 100%; max-width: 240px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .design-card:hover .mini-facture,
+        .design-card.selected .mini-facture {
+            transform: scale(1.03);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.16);
+        }
+
+        /* ==============================
+           MINI FACTURE 1 - CLASSIQUE
+        ============================== */
+        .mf1-bar { height: 8px; background: var(--grad); }
+        .mf1-body { padding: 14px; }
+        .mf1-ref {
+            text-align: right; font-size: 0.45rem;
+            color: #999; font-weight: 600; margin-bottom: 8px;
+        }
+        .mf1-titre-wrap {
+            text-align: center; position: relative;
+            margin-bottom: 10px;
+        }
+        .mf1-titre-wrap::before,
+        .mf1-titre-wrap::after {
+            content: ''; position: absolute; top: 50%;
+            width: 30%; height: 1px; background: #e5e7eb;
+        }
+        .mf1-titre-wrap::before { left: 0; }
+        .mf1-titre-wrap::after  { right: 0; }
+        .mf1-titre {
+            font-size: 0.62rem; font-weight: 900;
+            letter-spacing: 0.15em; color: #111;
+            display: inline-block; background: white;
+            padding: 0 8px;
+        }
+        .mf1-parties {
+            display: flex; justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .mf1-partie-lbl {
+            font-size: 0.42rem; font-weight: 800;
+            color: #222; margin-bottom: 3px;
+        }
+        .ln { height: 4px; background: #e5e7eb; border-radius: 2px; margin-bottom: 2px; }
+        .ln.w80 { width: 80%; }
+        .ln.w60 { width: 60%; }
+        .ln.w45 { width: 45%; }
+        .mf1-table {
+            border: 1px solid #e5e7eb;
+            border-radius: 4px; overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .mf1-thead {
+            background: #f0fdf4;
+            display: flex; justify-content: space-between;
+            padding: 3px 6px;
+            font-size: 0.38rem; font-weight: 700; color: #555;
+        }
+        .mf1-trow { height: 11px; border-top: 1px solid #f1f5f9; }
+        .mf1-trow.alt { background: #fafafa; }
+        .mf1-totaux { margin-top: 4px; }
+        .mf1-tot-row {
+            display: flex; justify-content: space-between;
+            font-size: 0.42rem; color: #666;
+            padding: 2px 0; border-bottom: 1px solid #f1f5f9;
+        }
+        .mf1-tot-row.final {
+            font-weight: 800; color: #111;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+            font-size: 0.48rem; padding: 3px 0;
+        }
+
+        /* ==============================
+           MINI FACTURE 2 - MODERNE
+        ============================== */
+        .mf2-body { padding: 14px; position: relative; overflow: hidden; }
+        .mf2-body::before {
+            content: ''; position: absolute;
+            width: 100px; height: 150px;
+            background: radial-gradient(circle, rgba(16,185,129,0.07), transparent);
+            top: -30px; left: -20px; border-radius: 50%;
+        }
+        .mf2-title {
+            font-size: 1.1rem; font-weight: 900;
+            color: #1e3a5f; line-height: 1; margin-bottom: 4px;
+        }
+        .mf2-badge {
+            display: inline-block;
+            background: var(--grad); color: white;
+            font-size: 0.35rem; font-weight: 800;
+            padding: 2px 8px; border-radius: 100px;
+            margin-bottom: 10px;
+        }
+        .mf2-sep { border-top: 1px solid #e5e7eb; margin: 8px 0; }
+        .mf2-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px; margin-bottom: 10px;
+        }
+        .mf2-col-lbl {
+            font-size: 0.38rem; font-weight: 800;
+            color: var(--teal); text-transform: uppercase;
+            letter-spacing: 0.05em; margin-bottom: 2px;
+        }
+        .mf2-col-right {
+            border-left: 1px solid #e5e7eb;
+            padding-left: 6px;
+        }
+        .mf2-table {
+            border: 1px solid #e5e7eb;
+            border-radius: 4px; overflow: hidden; margin-bottom: 8px;
+        }
+        .mf2-thead {
+            background: var(--grad);
+            display: flex; justify-content: space-between;
+            padding: 3px 5px;
+            font-size: 0.38rem; color: white; font-weight: 800;
+        }
+        .mf2-trow { height: 10px; border-top: 1px solid #f1f5f9; }
+        .mf2-total {
+            background: #1e3a5f; color: white;
+            display: flex; justify-content: space-between;
+            padding: 5px 8px; border-radius: 5px;
+            font-size: 0.45rem; font-weight: 900;
+        }
+
+        /* ==============================
+           MINI FACTURE 3 - CORPORATE
+        ============================== */
+        .mf3-header {
+            background: #1e2d3d; padding: 12px 14px;
+            display: flex; justify-content: space-between;
+            align-items: center;
+        }
+        .mf3-logo {
+            display: flex; align-items: center; gap: 6px;
+        }
+        .mf3-logo-sq {
+            width: 16px; height: 16px;
+            background: var(--gold); border-radius: 4px;
+        }
+        .mf3-logo-name {
+            width: 45px; height: 5px;
+            background: rgba(255,255,255,0.25); border-radius: 2px;
+        }
+        .mf3-ref { text-align: right; }
+        .mf3-ref .ln { background: rgba(255,255,255,0.2); }
+        .mf3-gold { height: 4px; background: linear-gradient(90deg,var(--gold),#f97316); }
+        .mf3-body { padding: 12px 14px; }
+        .mf3-title-row {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 8px;
+        }
+        .mf3-title {
+            font-size: 0.8rem; font-weight: 900;
+            color: #1e2d3d; letter-spacing: 0.05em;
+        }
+        .mf3-due {
+            font-size: 0.42rem; font-weight: 800;
+            color: var(--gold);
+        }
+        .mf3-parties {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 10px; margin-bottom: 8px;
+        }
+        .mf3-partie-lbl {
+            font-size: 0.38rem; font-weight: 800;
+            color: var(--gold); text-transform: uppercase;
+            border-bottom: 1px solid var(--gold);
+            margin-bottom: 3px; padding-bottom: 2px;
+        }
+        .mf3-table {
+            border: 1px solid #e5e7eb;
+            border-radius: 4px; overflow: hidden; margin-bottom: 8px;
+        }
+        .mf3-thead {
+            background: #1e2d3d;
+            display: flex; justify-content: space-between;
+            padding: 3px 5px;
+            font-size: 0.38rem; color: white; font-weight: 700;
+        }
+        .mf3-trow { height: 10px; border-top: 1px solid #f1f5f9; }
+        .mf3-trow.stripe { background: #f8fafc; }
+        .mf3-total {
+            background: linear-gradient(90deg,var(--gold),#f97316);
+            color: var(--darker);
+            display: flex; justify-content: space-between;
+            padding: 5px 8px; border-radius: 5px;
+            font-size: 0.45rem; font-weight: 900;
+        }
+
+        /* ================================
+           INFO CARTE
+        ================================ */
+        .card-info { padding: 22px 24px 24px; }
+
+        .card-badges {
+            display: flex; gap: 8px;
+            flex-wrap: wrap; margin-bottom: 12px;
+        }
+        .cbadge {
+            padding: 4px 12px; border-radius: 100px;
+            font-size: 0.72rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .cb-teal   { background: #d1fae5; color: #065f46; }
+        .cb-blue   { background: #dbeafe; color: #1d4ed8; }
+        .cb-gold   { background: #fef3c7; color: #92400e; }
+        .cb-tag    { background: var(--light); color: var(--gray); }
+
+        .card-info h3 {
+            font-size: 1.15rem; font-weight: 900;
+            color: var(--darker); margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+        .card-info p {
+            font-size: 0.875rem; color: var(--gray);
+            line-height: 1.7; margin-bottom: 16px;
+        }
+
+        .card-features {
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .card-feature {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.82rem; color: var(--gray);
+        }
+        .card-feature i { color: var(--teal); font-size: 0.78rem; }
+
+        /* Barre sélection en bas */
+        .card-selected-bar {
+            background: var(--grad);
+            padding: 12px 20px;
+            display: flex; align-items: center;
+            justify-content: center; gap: 8px;
+            color: white; font-weight: 800;
+            font-size: 0.9rem;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .design-card.selected .card-selected-bar {
+            transform: translateY(0);
+        }
+
+        /* ================================
+           BOUTONS ACTIONS
+        ================================ */
+        .actions {
+            display: flex; justify-content: space-between;
+            align-items: center; gap: 16px;
+            animation: fadeUp 0.6s 0.4s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px; background: white;
+            border: 2px solid #e2e8f0; border-radius: 13px;
+            color: var(--gray); font-family: 'Inter', sans-serif;
+            font-size: 0.95rem; font-weight: 700;
+            text-decoration: none; cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-back:hover {
+            background: var(--light); color: var(--dark);
+            border-color: #c8d4de; transform: translateX(-2px);
+        }
+
+        .btn-generate {
+            display: inline-flex; align-items: center; gap: 12px;
+            padding: 18px 44px;
+            background: var(--grad); border: none;
+            border-radius: 14px; color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.05rem; font-weight: 800;
+            cursor: pointer; transition: var(--transition);
+            box-shadow: 0 8px 28px rgba(16,185,129,0.4);
+            position: relative; overflow: hidden;
+        }
+        .btn-generate::before {
+            content: ''; position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-generate:hover:not(:disabled)::before { left: 100%; }
+        .btn-generate:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(16,185,129,0.5);
+        }
+        .btn-generate:disabled {
+            background: #cbd5e1; box-shadow: none;
+            cursor: not-allowed; opacity: 0.7;
+        }
+        .btn-generate .arrow {
+            width: 34px; height: 34px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+            transition: transform 0.3s ease;
+        }
+        .btn-generate:hover:not(:disabled) .arrow {
+            transform: translateX(4px);
+        }
+
+        /* ================================
+           INFO HINT (si rien sélectionné)
+        ================================ */
+        .hint {
+            display: flex; align-items: center;
+            justify-content: center; gap: 10px;
+            padding: 16px 24px;
+            background: linear-gradient(135deg,#fffbeb,#fef3c7);
+            border: 1.5px solid #fde68a;
+            border-radius: 14px; margin-bottom: 28px;
+            font-size: 0.875rem; color: #92400e;
+            font-weight: 600;
+            animation: fadeDown 0.5s 0.3s ease both;
+            transition: var(--transition);
+        }
+        .hint i { color: var(--gold); font-size: 1rem; }
+        .hint.hidden { opacity: 0; pointer-events: none; }
+
+        /* ================================
+           TOAST
+        ================================ */
+        .toast {
+            position: fixed; bottom: 28px; right: 28px;
+            background: var(--darker); color: white;
+            padding: 14px 22px; border-radius: 13px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.875rem; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(80px); opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { color: var(--teal); font-size: 1.1rem; }
+
+        /* ================================
+           RESPONSIVE
+        ================================ */
+        @media (max-width: 1024px) {
+            .designs-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .progress-bar { display: none; }
+            .page { padding: 28px 1rem 60px; }
+            .designs-grid { grid-template-columns: 1fr; gap: 20px; }
+            .page-header h1 { font-size: 1.7rem; }
+            .actions { flex-wrap: wrap; }
+            .btn-back, .btn-generate { flex: 1; justify-content: center; }
+            .card-preview { min-height: 200px; }
+            .mini-facture { max-width: 200px; }
+        }
+        @media (max-width: 480px) {
+            .navbar { padding: 0 1rem; }
+            .btn-generate { padding: 16px 28px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================== -->
+    <!-- NAVBAR                  -->
+    <!-- ======================== -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon"><i class="fas fa-file-invoice"></i></div>
+                <span>Facture<b>Pro</b></span>
+            </a>
+            <div class="progress-bar">
+                <div class="prog-step">
+                    <div class="prog-num done"><i class="fas fa-check"></i></div>
+                    <div class="prog-label done">Informations</div>
+                </div>
+                <div class="prog-line done"></div>
+                <div class="prog-step">
+                    <div class="prog-num active">2</div>
+                    <div class="prog-label active">Design</div>
+                </div>
+                <div class="prog-line pending"></div>
+                <div class="prog-step">
+                    <div class="prog-num pending">3</div>
+                    <div class="prog-label pending">Résultat</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================== -->
+    <!-- CONTENU                 -->
+    <!-- ======================== -->
+    <div class="page">
+
+        <!-- Header -->
+        <div class="page-header">
+            <div class="badge">
+                <div class="dot"></div>
+                Étape 2 sur 3
+            </div>
+            <h1>Choisissez votre <span>design</span></h1>
+            <p>Cliquez sur le modèle qui correspond à votre image, puis générez votre facture.</p>
+        </div>
+
+        <!-- Hint -->
+        <div class="hint" id="hint">
+            <i class="fas fa-hand-pointer"></i>
+            Cliquez sur un modèle pour le sélectionner
+        </div>
+
+        <!-- Grille des designs -->
+        <div class="designs-grid">
+
+            <!-- ============================
+                 DESIGN 1 : CLASSIQUE
+            ============================ -->
+            <div class="design-card" id="card-classique" onclick="choisir('classique', this)">
+
+                <!-- Check icône -->
+                <div class="card-check"><i class="fas fa-check"></i></div>
+
+                <!-- Preview -->
+                <div class="card-preview">
+                    <div class="mini-facture">
+                        <div class="mf1-bar"></div>
+                        <div class="mf1-body">
+                            <div class="mf1-ref">FACTURE N° FAC-2024-001</div>
+                            <div class="mf1-titre-wrap">
+                                <span class="mf1-titre">FACTURE</span>
+                            </div>
+                            <div class="mf1-parties">
+                                <div>
+                                    <div class="mf1-partie-lbl">Facturé par</div>
+                                    <div class="ln w80"></div>
+                                    <div class="ln w60"></div>
+                                    <div class="ln w45"></div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="mf1-partie-lbl">Facturé à</div>
+                                    <div class="ln w80" style="margin-left:auto"></div>
+                                    <div class="ln w60" style="margin-left:auto"></div>
+                                </div>
+                            </div>
+                            <div class="mf1-table">
+                                <div class="mf1-thead">
+                                    <span>Description</span>
+                                    <span>Qté</span>
+                                    <span>Prix</span>
+                                    <span>Total</span>
+                                </div>
+                                <div class="mf1-trow"></div>
+                                <div class="mf1-trow alt"></div>
+                                <div class="mf1-trow"></div>
+                            </div>
+                            <div class="mf1-totaux">
+                                <div class="mf1-tot-row">
+                                    <span>Sous-total HT</span><span>1 250,00 €</span>
+                                </div>
+                                <div class="mf1-tot-row">
+                                    <span>TVA 20%</span><span>250,00 €</span>
+                                </div>
+                                <div class="mf1-tot-row final">
+                                    <span>Total TTC</span><span>1 500,00 €</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Infos -->
+                <div class="card-info">
+                    <div class="card-badges">
+                        <span class="cbadge cb-teal">Classique</span>
+                        <span class="cbadge cb-tag">Épuré</span>
+                        <span class="cbadge cb-tag">Pro</span>
+                    </div>
+                    <h3>Style Épuré & Élégant</h3>
+                    <p>Design minimaliste avec barre dégradée verte. Parfait pour toutes les activités professionnelles.</p>
+                    <div class="card-features">
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Barre dégradée verte signature</span>
+                        </div>
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Table articles claire et lisible</span>
+                        </div>
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Totaux bien mis en évidence</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-selected-bar">
+                    <i class="fas fa-check-circle"></i>
+                    Design Classique sélectionné
+                </div>
+            </div>
+
+            <!-- ============================
+                 DESIGN 2 : MODERNE
+            ============================ -->
+            <div class="design-card" id="card-moderne" onclick="choisir('moderne', this)">
+
+                <div class="card-check"><i class="fas fa-check"></i></div>
+
+                <div class="card-preview">
+                    <div class="mini-facture">
+                        <div class="mf2-body">
+                            <div class="mf2-title">FACTURE<br>PROFORMA</div>
+                            <div class="mf2-badge">€ EUR - Euro</div>
+                            <div class="mf2-sep"></div>
+                            <div class="mf2-grid">
+                                <div>
+                                    <div class="mf2-col-lbl">Facturé à</div>
+                                    <div class="ln w80"></div>
+                                    <div class="ln w60"></div>
+                                </div>
+                                <div>
+                                    <div class="mf2-col-lbl">Envoyé à</div>
+                                    <div class="ln w80"></div>
+                                    <div class="ln w60"></div>
+                                </div>
+                                <div class="mf2-col-right">
+                                    <div class="mf2-col-lbl">Facture N°</div>
+                                    <div style="font-size:0.38rem;font-weight:600;color:#333;margin-bottom:4px">FAC-042</div>
+                                    <div class="mf2-col-lbl">Date</div>
+                                    <div style="font-size:0.38rem;font-weight:600;color:#333">20/01/2024</div>
+                                </div>
+                            </div>
+                            <div class="mf2-table">
+                                <div class="mf2-thead">
+                                    <span>QTÉ</span>
+                                    <span>DÉSIGNATION</span>
+                                    <span>PRIX HT</span>
+                                    <span>TOTAL</span>
+                                </div>
+                                <div class="mf2-trow"></div>
+                                <div class="mf2-trow"></div>
+                                <div class="mf2-trow"></div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-bottom:6px">
+                                <div style="display:flex;justify-content:space-between;width:100%;font-size:0.38rem;color:#555;padding:2px 0;border-bottom:1px solid #e5e7eb">
+                                    <span>Total HT</span><span>700,00 €</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;width:100%;font-size:0.38rem;color:#555;padding:2px 0;border-bottom:1px solid #e5e7eb">
+                                    <span>TVA</span><span>140,00 €</span>
+                                </div>
+                            </div>
+                            <div class="mf2-total">
+                                <span>TOTAL TTC</span><span>840,00 €</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-info">
+                    <div class="card-badges">
+                        <span class="cbadge cb-blue">Proforma</span>
+                        <span class="cbadge cb-tag">Coloré</span>
+                        <span class="cbadge cb-tag">Créatif</span>
+                    </div>
+                    <h3>Style Coloré & Dynamique</h3>
+                    <p>Design avec fond graphique subtil et entête bleu marine. Idéal pour les devis et factures proforma.</p>
+                    <div class="card-features">
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Fond avec formes colorées subtiles</span>
+                        </div>
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>En-tête tableau dégradé vert/cyan</span>
+                        </div>
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Total TTC mis en avant en bleu marine</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-selected-bar">
+                    <i class="fas fa-check-circle"></i>
+                    Design Proforma sélectionné
+                </div>
+            </div>
+
+            <!-- ============================
+                 DESIGN 3 : CORPORATE
+            ============================ -->
+            <div class="design-card" id="card-corporate" onclick="choisir('corporate', this)">
+
+                <div class="card-check"><i class="fas fa-check"></i></div>
+
+                <div class="card-preview">
+                    <div class="mini-facture">
+                        <div class="mf3-header">
+                            <div class="mf3-logo">
+                                <div class="mf3-logo-sq"></div>
+                                <div class="mf3-logo-name"></div>
+                            </div>
+                            <div class="mf3-ref">
+                                <div class="ln w80" style="margin-left:auto"></div>
+                                <div class="ln w60" style="margin-left:auto"></div>
+                            </div>
+                        </div>
+                        <div class="mf3-gold"></div>
+                        <div class="mf3-body">
+                            <div class="mf3-title-row">
+                                <div class="mf3-title">FACTURE</div>
+                                <div class="mf3-due">3 200,00 FCFA</div>
+                            </div>
+                            <div class="mf3-parties">
+                                <div>
+                                    <div class="mf3-partie-lbl">Facturé par</div>
+                                    <div class="ln w80"></div>
+                                    <div class="ln w60"></div>
+                                </div>
+                                <div>
+                                    <div class="mf3-partie-lbl">Facturé à</div>
+                                    <div class="ln w80"></div>
+                                    <div class="ln w60"></div>
+                                </div>
+                            </div>
+                            <div class="mf3-table">
+                                <div class="mf3-thead">
+                                    <span>N°</span>
+                                    <span>Désignation</span>
+                                    <span>Prix HT</span>
+                                    <span>Qté</span>
+                                    <span>Total</span>
+                                </div>
+                                <div class="mf3-trow stripe"></div>
+                                <div class="mf3-trow"></div>
+                                <div class="mf3-trow stripe"></div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-bottom:6px">
+                                <div style="display:flex;justify-content:space-between;width:100%;font-size:0.38rem;color:#555;padding:2px 0;border-bottom:1px solid #e5e7eb">
+                                    <span>Sous-total HT</span><span>2 800 FCFA</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;width:100%;font-size:0.38rem;color:#555;padding:2px 0;border-bottom:1px solid #e5e7eb">
+                                    <span>TVA</span><span>400 FCFA</span>
+                                </div>
+                            </div>
+                            <div class="mf3-total">
+                                <span>TOTAL TTC</span><span>3 200 FCFA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-info">
+                    <div class="card-badges">
+                        <span class="cbadge cb-gold">Corporate</span>
+                        <span class="cbadge cb-tag">Premium</span>
+                        <span class="cbadge cb-tag">Luxe</span>
+                    </div>
+                    <h3>Style Premium & Corporate</h3>
+                    <p>Design haut de gamme avec en-tête sombre et accent doré. Conçu pour les grandes entreprises.</p>
+                    <div class="card-features">
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Header sombre avec logo entreprise</span>
+                        </div>
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Bande dorée signature en-tête</span>
+                        </div>
+                        <div class="card-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Total TTC en dégradé or premium</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-selected-bar">
+                    <i class="fas fa-check-circle"></i>
+                    Design Corporate sélectionné
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Boutons -->
+        <div class="actions">
+            <a href="formulaire.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Retour au formulaire
+            </a>
+            <button type="button" class="btn-generate" id="btnGenerer" disabled>
+                <i class="fas fa-magic"></i>
+                Générer la facture
+                <div class="arrow"><i class="fas fa-arrow-right"></i></div>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-magic"></i>
+        <span id="toastMsg">Design sélectionné !</span>
+    </div>
+
+    <script>
+    // ============================================
+    // VARIABLES
+    // ============================================
+    var designActuel = null;
+
+    // ============================================
+    // INIT - Restaurer sélection précédente
+    // ============================================
+    (function init() {
+        var ancien = sessionStorage.getItem('designChoisi');
+        if (ancien) {
+            var card = document.getElementById('card-' + ancien);
+            if (card) {
+                // Sélectionner sans animation de toast
+                selectionnerSilencieux(ancien, card);
+            }
+        }
+
+        // Listener bouton générer
+        document.getElementById('btnGenerer').onclick = function() {
+            if (!designActuel) return;
+            sessionStorage.setItem('designChoisi', designActuel);
+            showToast('Génération en cours...', true);
+            setTimeout(function() {
+                window.location.href = 'resultat.html';
+            }, 700);
+        };
+    })();
+
+    // ============================================
+    // CHOISIR UN DESIGN (avec animation)
+    // ============================================
+    function choisir(nom, card) {
+        // Désélectionner toutes les cartes
+        document.querySelectorAll('.design-card').forEach(function(c) {
+            c.classList.remove('selected');
+        });
+
+        // Sélectionner la carte cliquée
+        card.classList.add('selected');
+        designActuel = nom;
+
+        // Sauvegarder
+        sessionStorage.setItem('designChoisi', nom);
+
+        // Activer le bouton
+        var btn = document.getElementById('btnGenerer');
+        btn.disabled = false;
+
+        // Cacher le hint
+        document.getElementById('hint').classList.add('hidden');
+
+        // Toast
+        var labels = {
+            classique:  '✨ Design Classique sélectionné !',
+            moderne:    '🎨 Design Proforma sélectionné !',
+            corporate:  '👑 Design Corporate sélectionné !'
+        };
+        showToast(labels[nom] || 'Design sélectionné !', false);
+
+        // Effet ripple sur la carte
+        ripple(card);
+    }
+
+    // Sélection silencieuse (restauration)
+    function selectionnerSilencieux(nom, card) {
+        document.querySelectorAll('.design-card').forEach(function(c) {
+            c.classList.remove('selected');
+        });
+        card.classList.add('selected');
+        designActuel = nom;
+        document.getElementById('btnGenerer').disabled = false;
+        document.getElementById('hint').classList.add('hidden');
+    }
+
+    // ============================================
+    // EFFET RIPPLE
+    // ============================================
+    function ripple(card) {
+        var preview = card.querySelector('.card-preview');
+        var r = document.createElement('div');
+        r.style.cssText =
+            'position:absolute;border-radius:50%;' +
+            'background:rgba(16,185,129,0.2);' +
+            'width:10px;height:10px;' +
+            'top:50%;left:50%;' +
+            'transform:translate(-50%,-50%) scale(0);' +
+            'animation:rippleAnim 0.6s ease forwards;' +
+            'pointer-events:none;z-index:5;';
+        preview.appendChild(r);
+
+        // Injecter l'animation si pas encore présente
+        if (!document.getElementById('rippleStyle')) {
+            var style = document.createElement('style');
+            style.id  = 'rippleStyle';
+            style.textContent =
+                '@keyframes rippleAnim{' +
+                'to{transform:translate(-50%,-50%) scale(30);opacity:0}' +
+                '}';
+            document.head.appendChild(style);
+        }
+
+        setTimeout(function() { r.remove(); }, 700);
+    }
+
+    // ============================================
+    // TOAST
+    // ============================================
+    function showToast(msg, loading) {
+        var toast = document.getElementById('toast');
+        var icon  = toast.querySelector('i');
+        document.getElementById('toastMsg').textContent = msg;
+        icon.className = loading
+            ? 'fas fa-spinner fa-spin'
+            : 'fas fa-check-circle';
+        toast.classList.add('show');
+        if (!loading) {
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+    }
+    </script>
+
+</body>
+</html>
